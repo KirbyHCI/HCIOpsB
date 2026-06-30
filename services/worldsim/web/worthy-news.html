@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>KWEO — Worthy Islands Wire</title>
+  <link rel="stylesheet" href="/shared/site-nav.css" />
+  <link rel="stylesheet" href="/worldsim/static/worthy-news.css" />
+</head>
+<body>
+  <script src="/shared/site-nav.js"></script>
+  <main class="news-page">
+    <header class="news-masthead">
+      <p class="kicker">KWEO · Worthy Islands Public Wire</p>
+      <h1>Island Report</h1>
+      <p class="lead">In-character public coverage synthesized from island security, civic, and economic telemetry. Not an operator dashboard.</p>
+      <div class="news-status" id="news-status">Loading wire…</div>
+    </header>
+
+    <section class="news-feed" id="news-feed" aria-live="polite"></section>
+
+    <footer class="news-footer">
+      <p>Operator analytics: <a href="/worldsim">WorldSim dashboard</a> (token required)</p>
+      <p class="meta">Simulation continues at reduced pace when the dedicated server is offline.</p>
+    </footer>
+  </main>
+  <script src="/worldsim/static/worthy-news.js"></script>
+</body>
+</html>

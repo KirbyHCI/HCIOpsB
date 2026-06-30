@@ -1,0 +1,38 @@
+// Spawn test — GameMode_Plain, single playable HFB_PMC, auto-spawn at PMC base. No GM, no WorldSim services.
+SCR_BaseGameMode HOB_GameMode1 : "{59B06287752A47C0}Prefabs/MP/Modes/Plain/GameMode_Plain.et" {
+ components {
+  HOB_SpawnTestModeComponent "{8F3C91D400000150}" {
+  }
+  HOB_PlaytestPlayerSpawnComponent "{8F3C91D400000140}" {
+   m_bEnabled 1
+   m_sSpawnFaction "HFB_PMC"
+  }
+ }
+ coords 1250 10 3168
+ {
+  SCR_FactionManager HOB_FactionManager1 : "{A242612865F2A48E}Prefabs/MP/Managers/Factions/FactionManager_Base.et" {
+   Factions {
+    SCR_Faction "{607AA5C7A94496DA}" : "{3FA20B01D950D31F}Configs/Factions/CIV.conf" {
+     m_bIsPlayable 0
+    }
+    SCR_Faction "{9A7C4D1F00001006}" : "{9A7C4D1F00000035}Configs/Factions/HFB_PMC.conf" {
+     m_bIsPlayable 1
+    }
+   }
+  }
+ }
+}
+SCR_AIWorld HOB_AIWorld1 : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ coords 1250 10 3168
+}
+PerceptionManager HOB_PerceptionManager1 : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 1250 10 3168
+}
+SCR_SpawnPoint HOB_Spawn_PMC : "{E7F4D5562F48DDE4}Prefabs/MP/Spawning/SpawnPoint_Base.et" {
+ coords 1242 0.875 3176
+ angleY 180
+ m_sFaction "HFB_PMC"
+ m_Info SCR_UIInfo "{8F3C91D400000201}" {
+  Name "PMC Spawn Test"
+ }
+}

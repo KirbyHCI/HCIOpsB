@@ -1,0 +1,88 @@
+// Runtime game-mode services for HCIOpsB — spawned deferred at F5, never on default.layer.
+// Bare GenericEntity (no inherited parent) — avoids Wrong GUID / Workbench freeze on world open.
+GenericEntity {
+ ID "8F3C91D400000122"
+ components {
+  HOB_IntegrationConfigComponent "{8F3C91D400000130}" {
+   m_eMode STANDALONE
+   m_sWorldSimBaseUrl "https://hitcorp-intl.com"
+   m_iPresencePollMs 3000
+   m_iStatePollMs 2000
+   m_iOpsCacheRetentionS 600
+   m_iReportReplayRetentionS 3600
+   m_sTokenOverride ""
+   m_bWorldSimDebugVerbose 1
+   m_bWorldSimFileTrace 1
+   m_iWorldSimDebugSummarySec 30
+  }
+  HOB_SpawnCatalogComponent "{8F3C91D400000134}" {
+  }
+  HOB_FactionRelationsComponent "{8F3C91D400000135}" {
+   m_sPmcFaction "HFB_PMC"
+   m_sLeFaction "HFB_LE"
+   m_sArmyFaction "HFB_ARMY"
+   m_sCivFaction "HFB_CIV"
+   m_sRebelFaction "HFB_FIA"
+   m_sSyndicateFaction "HFB_SYNDICATE"
+  }
+  HOB_DoorRegistryComponent "{8F3C91D400000136}" {
+   m_bStartLocked 1
+   m_rDoorKeyItemPrefab "{8F3C91D400000400}Prefabs/Items/HOB_DoorKey.et"
+  }
+  HOB_AutoDoorLockManagerComponent "{8F3C91D400000153}" {
+   m_iResidentialLockChance 92
+   m_iCommercialLockChance 58
+   m_iPublicLockChance 18
+   m_iDefaultLockChance 85
+   m_iGateLockChance 5
+  }
+  HOB_OnCallDispatchComponent "{8F3C91D400000137}" {
+   m_bEnableSiteMarkers 1
+   m_bEnableDispatchHints 1
+   m_fHintDurationS 8
+   m_iResolvedMarkerHoldSeconds 180
+  }
+  HOB_PlaytestBootstrapComponent "{8F3C91D400000131}" {
+  }
+  HOB_BaseCrateManagerComponent "{8F3C91D400000132}" {
+   m_bAnchorToPmcSpawn 1
+   m_vBaseCenter "1250 0 3168"
+   m_vOffsetA "6 0 2"
+   m_vOffsetB "9 0 -1"
+   m_vOffsetC "12 0 3"
+   m_iCheckIntervalMs 15000
+   m_rCratePrefabA "{10C01FCC9EBA847B}Prefabs/Props/Military/AmmunitionBoxes/US/EquipmentBoxWooden_01/EquipmentBoxWooden_01_US.et"
+   m_rCratePrefabB "{10C01FCC9EBA847B}Prefabs/Props/Military/AmmunitionBoxes/US/EquipmentBoxWooden_01/EquipmentBoxWooden_01_US.et"
+   m_rCratePrefabC "{10C01FCC9EBA847B}Prefabs/Props/Military/AmmunitionBoxes/US/EquipmentBoxWooden_01/EquipmentBoxWooden_01_US.et"
+   m_rGlockPrefab "{E998FA484B0C4BFF}Prefabs/Weapons/Handguns/Glock/Handgun_Glock17.et"
+   m_rM870Prefab "{563C338A655857B7}Prefabs/Weapons/Shotguns/Remington 870/BC_Shotgun_Remington_870_V2.et"
+   m_rVz61Prefab "{4C3ED5B03B22DE34}Prefabs/Weapons/Rifles/AKS74U/Rifle_VZ61_modern.et"
+   m_rAr15Prefab "{36AB3AE5DCA2F1BA}Prefabs/Weapons/Rifles/M4A1/Variants/ION/Rifle_AR15_GA_UD145_BLK.et"
+   m_iAmmoPerFamily 6
+  }
+  HOB_VehicleRespawnManagerComponent "{8F3C91D400000133}" {
+   m_bAnchorToPmcSpawn 1
+   m_vFleetOffsetFromSpawn "8 0 -8"
+   m_vFleetCenter "1250 0 3168"
+   m_iVehicleCount 4
+   m_fSpacingM 8
+   m_fIdleRadiusM 500
+   m_fIdleRespawnSeconds 3600
+   m_iCheckIntervalMs 15000
+   m_fSpawnYaw 180
+   m_rFleetSlot0 "{9A7C4D1F00000227}Prefabs/Vehicles/PMC/HFB_PMC_Gatoma_Sport_Uparmored.et"
+   m_rFleetSlot1 "{9A7C4D1F00000227}Prefabs/Vehicles/PMC/HFB_PMC_Gatoma_Sport_Uparmored.et"
+   m_rFleetSlot2 "{9A7C4D1F0000022B}Prefabs/Vehicles/PMC/HFB_PMC_S105_Uparmored.et"
+   m_rFleetSlot3 "{9A7C4D1F00000229}Prefabs/Vehicles/PMC/HFB_PMC_M923_Transport_Uparmored.et"
+  }
+  HOB_ErisAssetRadioComponent "{8F3C91D400000154}" {
+   m_iInboxPollMs 30000
+   m_iErisClipSlot 9
+   m_iErisDurationSec 28
+  }
+  HOB_VehicleFmRadioBootstrapComponent "{8F3C91D400000155}" {
+   m_bEnabled 1
+   m_fScanRadiusM 200
+  }
+ }
+}

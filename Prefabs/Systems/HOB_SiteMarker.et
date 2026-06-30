@@ -1,0 +1,4 @@
+// Invisible worldsim site marker — HCIOpsB-owned, no vanilla parent GUID dependency.
+GenericEntity {
+ ID "8F3C91D400000138"
+}

@@ -1,0 +1,33 @@
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+
+# Runtime data
+services/worldsim/data/
+services/worldsim/.env
+
+# Logs
+*.log
+
+# IDE
+.idea/
+.vscode/
+
+# Secrets
+*.secrets.json
+*.local.json
+tools/integration/vps.paths.json
+
+# Enfusion Workbench cache (never commit)
+resourceDatabase.rdb
+resourceDatabase.rdb.backup
+
+# HCIFactionsB moved outside repo root for Workbench (see config/factionsb-root.path)
+hci-factionsb/

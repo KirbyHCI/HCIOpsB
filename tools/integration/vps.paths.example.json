@@ -1,0 +1,8 @@
+{
+  "vpsHost": "74.208.174.242",
+  "vpsUser": "root",
+  "vpsSshPort": 22,
+  "sshIdentityFile": "%USERPROFILE%\\.ssh\\hci_openssh",
+  "publicBaseUrl": "https://hitcorp-intl.com",
+  "worldsimPort": 8795
+}

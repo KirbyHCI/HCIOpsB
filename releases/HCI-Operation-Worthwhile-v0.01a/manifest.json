@@ -1,0 +1,36 @@
+{
+  "name": "HCI Operation Worthwhile v0.01a",
+  "version": "0.01a",
+  "created_utc": "2026-06-30T12:00:00Z",
+  "git_tag": "hci-operation-worthwhile-v0.01a",
+  "git_commit": "60812d7",
+  "mission": {
+    "conf": "Missions/25_HOB_WorthyIslands.conf",
+    "world": "Worlds/MP/HOB_WorthyIslands.ent",
+    "runtime_prefab": "Prefabs/Systems/HOB_RuntimeGameModeServices.et"
+  },
+  "addons": {
+    "hci_opsb": {
+      "project": "HCIOpsB",
+      "guid": "8F3C91D4A6B27E50",
+      "path": "."
+    },
+    "hci_factionsb": {
+      "project": "HCIFactionsB",
+      "guid": "9A7C4D1F3B5F6208",
+      "path": "hci-factionsb"
+    }
+  },
+  "companion_hci_mods": {
+    "required": ["HCIFactionsB"],
+    "not_required": ["hci-ops", "hci-patches", "hci-island-utilities", "hci-duty-shirt", "hci-sonar-bulletins", "hci-factions"]
+  },
+  "workshop_preset": "presets/mods.hci-opsb.txt",
+  "workbench_setup": ".\\scripts\\Setup-Workbench.ps1",
+  "worldsim": {
+    "service": "services/worldsim",
+    "public_news": "/arma/island-news.html",
+    "admin_dashboard": "/worldsim"
+  },
+  "restore": "See RESTORE.md in this folder."
+}
