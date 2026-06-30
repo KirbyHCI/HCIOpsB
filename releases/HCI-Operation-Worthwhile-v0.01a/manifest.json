@@ -1,9 +1,9 @@
-{
+﻿{
   "name": "HCI Operation Worthwhile v0.01a",
   "version": "0.01a",
   "created_utc": "2026-06-30T12:00:00Z",
   "git_tag": "hci-operation-worthwhile-v0.01a",
-  "git_commit": "60812d7",
+  "git_commit": "8cefed9",
   "mission": {
     "conf": "Missions/25_HOB_WorthyIslands.conf",
     "world": "Worlds/MP/HOB_WorthyIslands.ent",
@@ -34,3 +34,4 @@
   },
   "restore": "See RESTORE.md in this folder."
 }
+
