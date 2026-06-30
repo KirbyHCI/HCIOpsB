@@ -31,10 +31,13 @@ Verified session: `logs_2026-06-30_10-47-13` (server) + `logs_2026-06-30_10-51-1
 
 ```powershell
 cd E:\Workspace\HCIOpsB\Scripts
-.\Start-HCIOpsBWorldSim.ps1          # VPS WorldSim (default production path)
-.\Start-HCIOpsBWorldSim.ps1 -Standalone  # offline, no API
-.\Start-HCIOpsBPlaytest.ps1            # alias → WorldSim
-.\Join-HCIOpsBPlaytest.ps1             # must print "Mod list verified: N IDs match server log"
+.\Start-HCIOpsBPlaytest.ps1              # playable: GM + PMC, no deferred WorldSim
+.\Start-HCIOpsBPlaytest.ps1 -Local       # local API + read-only WorldSim (recommended mission path)
+.\Start-LocalWorldSim.ps1                # FastAPI only (127.0.0.1:8795)
+.\Start-HCIOpsBWorldSim.ps1 -Local       # same as -Local playtest (starts API if needed)
+.\Start-HCIOpsBWorldSim.ps1 -Standalone  # offline, no API polls
+.\Start-HCIOpsBWorldSim.ps1 -Vps         # production VPS API
+.\Join-HCIOpsBPlaytest.ps1               # must print "Mod list verified: N IDs match server log"
 ```
 
 ### Success signals in logs

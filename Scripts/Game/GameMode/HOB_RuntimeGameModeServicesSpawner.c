@@ -60,18 +60,7 @@ class HOB_RuntimeGameModeServicesSpawner
 		}
 
 		if (worldSimCfg)
-		{
-			HOB_IntegrationConfigComponent integration = HOB_IntegrationConfigComponent.Cast(
-				s_ServicesEntity.FindComponent(HOB_IntegrationConfigComponent));
-			if (integration)
-			{
-				integration.m_eMode = worldSimCfg.GetIntegrationMode();
-				string modeLabel = "STANDALONE";
-				if (integration.m_eMode == HOB_IntegrationMode.VPS)
-					modeLabel = "VPS";
-				Print(string.Format("[HOB] RuntimeGameModeServices: integration mode = %1 (from WorldSimGameMode)", modeLabel));
-			}
-		}
+			worldSimCfg.ApplyToServicesEntity(s_ServicesEntity);
 
 		Print("[HOB] RuntimeGameModeServices: spawned deferred (F5-safe layer)");
 	}

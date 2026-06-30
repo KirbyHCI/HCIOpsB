@@ -54,6 +54,9 @@ class HOB_IntegrationConfigComponent : ScriptComponent
 	[Attribute("0", UIWidgets.CheckBox, "Apply VPS presence snapshots into spawned actors/sites/dispatch/door bindings. OFF lets us measure REST+parse without entity apply cost.")]
 	bool m_bEnablePresenceApply;
 
+	[Attribute("1", UIWidgets.CheckBox, "Poll state/intel/relations endpoints. OFF = session/start + health only (light local smoke).")]
+	bool m_bEnableStatePoll;
+
 	[Attribute(defvalue: "1", uiwidget: UIWidgets.ComboBox, enums: ParamEnumArray.FromEnum(HOB_FeatureRunMode), desc: "Mechanical WorldSim tick owner for experiments.")]
 	HOB_FeatureRunMode m_eWorldSimMechanicalMode;
 
@@ -109,6 +112,11 @@ class HOB_IntegrationConfigComponent : ScriptComponent
 	bool ShouldApplyPresence()
 	{
 		return ShouldPollPresence() && m_bEnablePresenceApply;
+	}
+
+	bool ShouldPollState()
+	{
+		return IsVpsEnabled() && m_bEnableStatePoll;
 	}
 
 	HOB_FeatureRunMode GetPresenceMode()

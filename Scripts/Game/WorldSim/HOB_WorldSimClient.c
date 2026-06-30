@@ -19,12 +19,13 @@ class HOB_WorldSimClient : Managed
 	protected int m_iPresenceOvertActors;
 	protected bool m_bPresencePollEnabled = true;
 	protected bool m_bPresenceApplyEnabled;
+	protected bool m_bStatePollEnabled = true;
 	protected bool m_bPresenceDirty;
 	protected ref HOB_PresenceSnapshot m_LastPresence;
 	protected ref HOB_PresenceSpawner m_PresenceSpawner;
 	protected ref HOB_ResponseManager m_ResponseManager;
 
-	void Configure(int presencePollMs, int statePollMs, int opsCacheRetentionS = 600, int replayRetentionS = 3600, bool presencePollEnabled = true, bool presenceApplyEnabled = false)
+	void Configure(int presencePollMs, int statePollMs, int opsCacheRetentionS = 600, int replayRetentionS = 3600, bool presencePollEnabled = true, bool presenceApplyEnabled = false, bool statePollEnabled = true)
 	{
 		m_iPresencePollMs = Math.Max(500, presencePollMs);
 		m_iStatePollMs = Math.Max(500, statePollMs);
@@ -32,6 +33,7 @@ class HOB_WorldSimClient : Managed
 		m_iReplayRetentionS = Math.Max(300, replayRetentionS);
 		m_bPresencePollEnabled = presencePollEnabled;
 		m_bPresenceApplyEnabled = presenceApplyEnabled;
+		m_bStatePollEnabled = statePollEnabled;
 	}
 
 	void Start()
@@ -48,10 +50,11 @@ class HOB_WorldSimClient : Managed
 		SendSessionStart();
 		if (m_bPresencePollEnabled)
 			GetGame().GetCallqueue().CallLater(TickPresencePoll, m_iPresencePollMs, true);
-		GetGame().GetCallqueue().CallLater(TickStatePoll, m_iStatePollMs, true);
+		if (m_bStatePollEnabled)
+			GetGame().GetCallqueue().CallLater(TickStatePoll, m_iStatePollMs, true);
 		GetGame().GetCallqueue().CallLater(TickResponsePump, 500, true);
-		HOB_WorldSimDebug.LogLifecycle("client", string.Format("started session=%1 presence=%2ms/%3 apply=%4 state=%5ms",
-			m_sSessionId, m_iPresencePollMs, m_bPresencePollEnabled, m_bPresenceApplyEnabled, m_iStatePollMs));
+		HOB_WorldSimDebug.LogLifecycle("client", string.Format("started session=%1 presence=%2ms/%3 apply=%4 state=%5ms/%6",
+			m_sSessionId, m_iPresencePollMs, m_bPresencePollEnabled, m_bPresenceApplyEnabled, m_iStatePollMs, m_bStatePollEnabled));
 	}
 
 	void Stop()
@@ -83,7 +86,7 @@ class HOB_WorldSimClient : Managed
 
 	protected void TickStatePoll()
 	{
-		if (!m_bRunning)
+		if (!m_bRunning || !m_bStatePollEnabled)
 			return;
 
 		HOB_RestClient.Get().QueueGet(string.Format("/v1/worldsim/state?session=%1", m_sSessionId), "state");

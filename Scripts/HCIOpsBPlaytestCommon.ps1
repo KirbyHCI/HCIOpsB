@@ -89,7 +89,7 @@ Once:
 
 function Ensure-HCIOpsBWorldSimLayer {
     param(
-        [ValidateSet('VPS', 'STANDALONE')]
+        [ValidateSet('VPS', 'STANDALONE', 'LOCAL')]
         [string]$IntegrationMode = 'VPS'
     )
 
@@ -98,12 +98,16 @@ function Ensure-HCIOpsBWorldSimLayer {
 
 function Ensure-HCIOpsBPlaytestLayer {
     param(
-        [ValidateSet('VPS', 'STANDALONE')]
+        [ValidateSet('VPS', 'STANDALONE', 'LOCAL')]
         [string]$IntegrationMode = 'STANDALONE'
     )
 
     $layerDir = Join-Path $script:HCIOpsBPlaytestRoot 'Worlds\MP\HOB_WorthyIslands_Layers'
-    $sourceName = if ($IntegrationMode -eq 'STANDALONE') { 'default.layer.playtest-standalone' } else { 'default.layer.playtest-vps' }
+    $sourceName = switch ($IntegrationMode) {
+        'STANDALONE' { 'default.layer.playtest-standalone' }
+        'LOCAL'      { 'default.layer.playtest-local' }
+        default      { 'default.layer.playtest-vps' }
+    }
     $source = Join-Path $layerDir $sourceName
     $target = Join-Path $layerDir 'default.layer'
 
@@ -126,6 +130,74 @@ function Ensure-HCIOpsBDedicatedPlaytestLayer {
 
     Copy-Item -LiteralPath $playable -Destination $target -Force
     Write-Host '  default.layer <- default.layer.playable (join-debug, no WorldSim)' -ForegroundColor Green
+}
+
+function Test-LocalWorldSimHealth {
+    param(
+        [int]$Port = 8795,
+        [int]$TimeoutSec = 2
+    )
+
+    $url = "http://127.0.0.1:$Port/health"
+    try {
+        $response = Invoke-WebRequest -Uri $url -UseBasicParsing -TimeoutSec $TimeoutSec
+        return ($response.StatusCode -eq 200)
+    }
+    catch {
+        return $false
+    }
+}
+
+function Ensure-LocalWorldSimApi {
+    param(
+        [int]$Port = 8795,
+        [int]$StartupWaitSec = 30,
+        [switch]$InstallDeps
+    )
+
+    if (Test-LocalWorldSimHealth -Port $Port) {
+        Write-Host "  Local WorldSim API already up (http://127.0.0.1:$Port/health)" -ForegroundColor Green
+        return
+    }
+
+    $serviceRoot = Join-Path $script:HCIOpsBPlaytestRoot 'services\worldsim'
+    if (-not (Test-Path -LiteralPath $serviceRoot)) {
+        throw "Missing worldsim service: $serviceRoot"
+    }
+
+    $venvPython = Join-Path $serviceRoot '.venv\Scripts\python.exe'
+    if (-not (Test-Path -LiteralPath $venvPython) -or $InstallDeps) {
+        Write-Host '  Creating local WorldSim venv + installing requirements...' -ForegroundColor DarkGray
+        $py = Get-Command python -ErrorAction SilentlyContinue
+        if (-not $py) {
+            throw 'python not found on PATH — install Python 3.11+ for local WorldSim'
+        }
+        & $py.Source -m venv (Join-Path $serviceRoot '.venv')
+        & $venvPython -m pip install --upgrade pip | Out-Null
+        & $venvPython -m pip install -r (Join-Path $serviceRoot 'requirements.txt')
+    }
+
+    if (-not (Test-Path -LiteralPath $venvPython)) {
+        throw "Failed to create venv python at $venvPython"
+    }
+
+    Write-Host "  Starting local WorldSim API on 127.0.0.1:$Port ..." -ForegroundColor DarkGray
+    $env:HOB_WORLDSIM_TOKEN = ''
+    Start-Process -FilePath $venvPython `
+        -ArgumentList @('-m', 'uvicorn', 'app.main:app', '--host', '127.0.0.1', '--port', "$Port") `
+        -WorkingDirectory $serviceRoot `
+        -WindowStyle Hidden | Out-Null
+
+    $deadline = (Get-Date).AddSeconds($StartupWaitSec)
+    while ((Get-Date) -lt $deadline) {
+        if (Test-LocalWorldSimHealth -Port $Port) {
+            Write-Host "  Local WorldSim API ready (http://127.0.0.1:$Port/health)" -ForegroundColor Green
+            return
+        }
+        Start-Sleep -Milliseconds 500
+    }
+
+    throw "Local WorldSim API did not respond on http://127.0.0.1:$Port/health within ${StartupWaitSec}s"
 }
 
 function Ensure-HCIOpsBSpawnTestLayer {

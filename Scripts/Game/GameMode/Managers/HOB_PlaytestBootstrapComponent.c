@@ -15,6 +15,14 @@ class HOB_PlaytestBootstrapComponent : SCR_BaseGameModeComponent
 			return;
 
 		HOB_RuntimeGameModeServicesSpawner.RegisterPlaced(owner);
+		GetGame().GetCallqueue().CallLater(BootstrapDeferred, 0, false);
+	}
+
+	protected void BootstrapDeferred()
+	{
+		IEntity owner = GetOwner();
+		if (!owner)
+			return;
 
 		HOB_IntegrationConfigComponent cfg =
 			HOB_IntegrationConfigComponent.Cast(owner.FindComponent(HOB_IntegrationConfigComponent));
@@ -44,12 +52,13 @@ class HOB_PlaytestBootstrapComponent : SCR_BaseGameModeComponent
 			cfg.GetOpsCacheRetentionS(),
 			cfg.GetReportReplayRetentionS(),
 			cfg.ShouldPollPresence(),
-			cfg.ShouldApplyPresence()
+			cfg.ShouldApplyPresence(),
+			cfg.ShouldPollState()
 		);
 		m_WorldSimClient.Start();
 
-		HOB_WorldSimDebug.LogLifecycle("bootstrap", string.Format("VPS worldsim client started presence_poll=%1 presence_apply=%2",
-			cfg.ShouldPollPresence(), cfg.ShouldApplyPresence()));
+		HOB_WorldSimDebug.LogLifecycle("bootstrap", string.Format("VPS worldsim client started presence_poll=%1 presence_apply=%2 state_poll=%3 url=%4",
+			cfg.ShouldPollPresence(), cfg.ShouldApplyPresence(), cfg.ShouldPollState(), cfg.GetBaseUrl()));
 	}
 
 	override void OnDelete(IEntity owner)
