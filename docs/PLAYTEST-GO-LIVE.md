@@ -57,6 +57,10 @@ Optional auto-spawn instead of GM deploy:
 .\Start-HCIOpsBPlaytest.ps1 -Local -SpawnAs GRS
 ```
 
+`-SpawnAs` now injects `HOB_DirectSpawnBootstrapComponent` into the active playtest layer,
+so you can test character spawn/credential flow without losing your custom HQ placements.
+On connect, a join dialog now prompts you to select an existing character or create a new contractor before spawn proceeds.
+
 ## Layer-placed amenities (recommended)
 
 Amenities must be on the layer **before** dedicated start if using `LAYER_PLACED` mode (default in LOCAL_AMENITIES).

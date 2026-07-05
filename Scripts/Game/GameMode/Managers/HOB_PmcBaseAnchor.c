@@ -2,15 +2,17 @@
 class HOB_PmcBaseAnchor
 {
 	protected static const string DEFAULT_FACTION = "HFB_PMC";
-	protected static const vector FALLBACK = "1242 0.875 3176";
+	protected static const vector FALLBACK = "1870.99 2 2848.34";
 
 	static vector ResolveSpawnPosition(string factionKey = DEFAULT_FACTION)
 	{
 		SCR_SpawnPoint point = SCR_SpawnPoint.GetRandomSpawnPointForFaction(factionKey);
-		if (!point)
-			return FALLBACK;
+		vector pos = FALLBACK;
+		if (point)
+			pos = point.GetOrigin();
+		else
+			Print("[HOB] PmcBaseAnchor: missing HFB_PMC spawn point, using fallback position.", LogLevel.WARNING);
 
-		vector pos = point.GetOrigin();
 		pos[1] = GetGame().GetWorld().GetSurfaceY(pos[0], pos[2]) + 0.05;
 		return pos;
 	}

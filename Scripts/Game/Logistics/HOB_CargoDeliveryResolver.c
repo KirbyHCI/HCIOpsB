@@ -230,9 +230,12 @@ class HOB_CargoDeliveryResolver
 		if (s_aFallbackDestinations)
 			return;
 
+		vector pmcBase = HOB_PmcBaseAnchor.ResolveSpawnPosition();
+		vector pmcOpsPad = SurfacePos(pmcBase + Vector(14, 0, 18));
+
 		s_aFallbackDestinations = new array<ref HOB_CargoDeliveryDestination>;
 		s_aFallbackDestinations.Insert(new HOB_CargoDeliveryDestination(
-			"pmc_base_ops", "Deliver to PMC Base Ops", SurfacePos(Vector(1250, 0, 3168)), false, "pmc_base", "company"));
+			"pmc_base_ops", "Deliver to PMC Base Ops", pmcOpsPad, false, "pmc_base", "company"));
 		s_aFallbackDestinations.Insert(new HOB_CargoDeliveryDestination(
 			"police_hq_central", "Deliver to Police HQ Central", SurfacePos(Vector(1540, 0, 710)), false, "police_hq", "civgov"));
 		s_aFallbackDestinations.Insert(new HOB_CargoDeliveryDestination(

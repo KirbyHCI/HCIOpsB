@@ -117,6 +117,84 @@ function Test-HCIOpsBCustomPmcHqLayer {
     return $false
 }
 
+function Get-HCIOpsBDirectSpawnPreset {
+    param(
+        [ValidateSet('Civ', 'Cop', 'GRS', 'ION')]
+        [string]$SpawnAs
+    )
+
+    switch ($SpawnAs) {
+        'Civ' {
+            return @{
+                Prefab = '{22E43956740A6794}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Randomized.et'
+                Faction = 'CIV'
+                Label = 'civilian'
+            }
+        }
+        'Cop' {
+            return @{
+                Prefab = '{D3DBDAF6FCB17FAF}Prefabs/Characters/Factions/BLUFOR/Police/Character_Police_Armed.et'
+                Faction = 'US'
+                Label = 'police'
+            }
+        }
+        'GRS' {
+            return @{
+                Prefab = '{4CA264E1159691CA}Prefabs/Characters/Factions/GRSPMC/Character_GRS_PMCRifleman_Variant_1.et'
+                Faction = 'GRSPMC'
+                Label = 'grs pmc'
+            }
+        }
+        'ION' {
+            return @{
+                Prefab = '{CBE926A2584FB99D}Prefabs/Characters/Factions/INDFOR/RHS_ION/RandomSoldiers/Character_RHS_ION_Rifleman_Random.et'
+                Faction = 'RHS_ION'
+                Label = 'ion'
+            }
+        }
+    }
+}
+
+function Set-HCIOpsBDirectSpawnOnLayer {
+    param(
+        [string]$LayerPath,
+        [ValidateSet('Civ', 'Cop', 'GRS', 'ION')]
+        [string]$SpawnAs
+    )
+
+    $preset = Get-HCIOpsBDirectSpawnPreset -SpawnAs $SpawnAs
+    if (-not $preset) {
+        throw "Unknown SpawnAs preset: $SpawnAs"
+    }
+
+    $text = Get-Content -LiteralPath $LayerPath -Raw
+    $text = [regex]::Replace(
+        $text,
+        '(?ms)^\s*HOB_DirectSpawnBootstrapComponent\s+"\{8F3C91D400000154\}"\s*\{.*?^\s*\}\r?\n',
+        ''
+    )
+
+    $directSpawnBlock = @"
+  HOB_DirectSpawnBootstrapComponent "{8F3C91D400000154}" {
+   m_sCharacterPrefab "$($preset.Prefab)"
+   m_sSpawnFaction "$($preset.Faction)"
+   m_sSpawnLabel "$($preset.Label)"
+  }
+"@
+
+    $text = [regex]::Replace(
+        $text,
+        '(?ms)(\s*HOB_PlaytestPlayerSpawnComponent\s+"\{8F3C91D400000140\}"\s*\{\s*.*?\s*\}\r?\n)',
+        ('$1' + $directSpawnBlock + "`r`n"),
+        1
+    )
+
+    # Spawn mode is a player-body flow, not GM deployment.
+    $text = [regex]::Replace($text, '(m_bAutoGrantGameMaster\s+)\d+', '${1}0', 1)
+
+    Set-Content -LiteralPath $LayerPath -Value $text -Encoding UTF8
+}
+
 function Ensure-HCIOpsBPlaytestLayer {
     param(
         [ValidateSet('VPS', 'STANDALONE', 'LOCAL')]
@@ -129,19 +207,20 @@ function Ensure-HCIOpsBPlaytestLayer {
     $target = Join-Path $layerDir 'default.layer'
 
     if (Test-HCIOpsBCustomPmcHqLayer -LayerPath $target) {
+        if ($SpawnAs) {
+            Set-HCIOpsBDirectSpawnOnLayer -LayerPath $target -SpawnAs $SpawnAs
+            Write-Host "  default.layer: kept custom HQ placements + injected direct spawn $SpawnAs" -ForegroundColor Yellow
+            return
+        }
+
         Write-Host '  default.layer: keeping your PMC HQ placements (not overwriting with template)' -ForegroundColor Yellow
         return
     }
 
-    $sourceName = if ($SpawnAs -and $IntegrationMode -eq 'LOCAL') {
-        "default.layer.playtest-local-spawn-$($SpawnAs.ToLower())"
-    }
-    else {
-        switch ($IntegrationMode) {
-            'STANDALONE' { 'default.layer.playtest-standalone' }
-            'LOCAL'      { 'default.layer.playtest-local' }
-            default      { 'default.layer.playtest-vps' }
-        }
+    $sourceName = switch ($IntegrationMode) {
+        'STANDALONE' { 'default.layer.playtest-standalone' }
+        'LOCAL'      { 'default.layer.playtest-local' }
+        default      { 'default.layer.playtest-vps' }
     }
     $source = Join-Path $layerDir $sourceName
     $target = Join-Path $layerDir 'default.layer'
@@ -152,7 +231,10 @@ function Ensure-HCIOpsBPlaytestLayer {
 
     Copy-Item -LiteralPath $source -Destination $target -Force
     if ($SpawnAs) {
-        Write-Host "  default.layer <- $sourceName (WorldSim $IntegrationMode + direct spawn $SpawnAs)" -ForegroundColor Green
+        Set-HCIOpsBDirectSpawnOnLayer -LayerPath $target -SpawnAs $SpawnAs
+    }
+    if ($SpawnAs) {
+        Write-Host "  default.layer <- $sourceName (WorldSim $IntegrationMode + injected direct spawn $SpawnAs)" -ForegroundColor Green
     }
     else {
         Write-Host "  default.layer <- $sourceName (WorldSim deferred $IntegrationMode)" -ForegroundColor Green

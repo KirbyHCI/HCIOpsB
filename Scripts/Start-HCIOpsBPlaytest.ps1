@@ -75,7 +75,7 @@ else {
 Write-Host ''
 Write-Host 'Next:  .\scripts\Join-HCIOpsBPlaytest.ps1' -ForegroundColor Cyan
 if ($SpawnAs) {
-    Write-Host "In-game: auto-spawn as $SpawnAs at PMC base; crates/fleet ~10s after join" -ForegroundColor Cyan
+    Write-Host "In-game: select/create character in join dialog, then spawn as $SpawnAs at PMC base" -ForegroundColor Cyan
 }
 else {
     Write-Host 'In-game: Game Master = J (deploy PMC soldier manually)' -ForegroundColor Cyan
