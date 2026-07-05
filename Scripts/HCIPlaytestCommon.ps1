@@ -194,9 +194,16 @@ function Get-HCIPlaytestServerAddonSourceRoots {
     $roots = @(
         (Get-HCIPrimaryAddonsDir)
     )
-    $quarantine = Get-HCIPlaytestQuarantineAddonsDir
-    if ($quarantine) {
-        $roots += $quarantine
+    $addonsParent = Split-Path -Parent (Get-HCIPrimaryAddonsDir)
+    foreach ($subdir in @(
+        '_quarantine\off-playtest'
+        '_quarantine-playtest-extra'
+        '_quarantine-playtest'
+    )) {
+        $dir = Join-Path $addonsParent $subdir
+        if (Test-Path -LiteralPath $dir) {
+            $roots += $dir
+        }
     }
     return $roots | Where-Object { $_ } | Select-Object -Unique
 }
@@ -1251,12 +1258,82 @@ function Consolidate-HCIAddonStores {
     Write-Host "Primary store: $count mod folder(s) at $primary" -ForegroundColor Green
 }
 
-function Ensure-HCIPlaytestClientAddonsJunction {
+function Get-HCIPlaytestClientAddonsMirrorDestinations {
     param(
-        [string]$TargetAddonsDir = (Get-HCIPrimaryAddonsDir)
+        [string]$SourceAddonsDir = (Get-HCIServerAddonsDir)
     )
 
-    Ensure-HCIAddonStoreJunctions -PrimaryAddonsDir $TargetAddonsDir -MergeOrphans
+    $src = (Resolve-Path -LiteralPath $SourceAddonsDir).Path
+    $cfg = Get-HCIAddonsPathsConfig
+    $dests = @(
+        $cfg.PrimaryAddonsDir
+        (Join-Path $env:USERPROFILE 'Documents\My Games\ArmaReforger\addons')
+        'E:\ReforgerAddons\addons'
+    ) | Where-Object { $_ } |
+        ForEach-Object { $_.TrimEnd('\') } |
+        Select-Object -Unique |
+        Where-Object { (Resolve-HCIAddonsDirPath -Path $_) -ne $src }
+
+    return @($dests)
+}
+
+function Mirror-HCIPlaytestServerAddonsToClient {
+    <#
+    Byte-identical copy of the dedicated server -addonsDir into every client search path.
+    Junctions alone are not enough: Documents\ArmaReforger\addons often holds stale workshop copies.
+    #>
+    param(
+        [string]$SourceAddonsDir = (Get-HCIServerAddonsDir)
+    )
+
+    if (-not (Test-Path -LiteralPath $SourceAddonsDir)) {
+        throw "Server addons folder not found: $SourceAddonsDir`nStart the server first."
+    }
+
+    $src = (Resolve-Path -LiteralPath $SourceAddonsDir).Path
+    $dests = @(Get-HCIPlaytestClientAddonsMirrorDestinations -SourceAddonsDir $src)
+    if ($dests.Count -eq 0) {
+        Write-Host "Client addons already same path as server (no robocopy needed): $src" -ForegroundColor DarkGray
+        return
+    }
+
+    Write-Host ''
+    Write-Host 'Robocopy /MIR: server addons -> client paths (byte-identical join)' -ForegroundColor Cyan
+    Write-Host "  From: $src" -ForegroundColor Green
+    $modCount = (Get-ChildItem -LiteralPath $src -Directory -ErrorAction SilentlyContinue | Measure-Object).Count
+    Write-Host "  $modCount mod folder(s)" -ForegroundColor DarkGray
+
+    foreach ($dest in $dests) {
+        if (Test-Path -LiteralPath $dest) {
+            $item = Get-Item -LiteralPath $dest -Force
+            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
+                cmd /c "rmdir `"$dest`"" 2>$null | Out-Null
+            }
+        }
+        else {
+            $parent = Split-Path -Parent $dest
+            if (-not (Test-Path -LiteralPath $parent)) {
+                New-Item -ItemType Directory -Path $parent -Force | Out-Null
+            }
+            New-Item -ItemType Directory -Path $dest -Force | Out-Null
+        }
+
+        Write-Host "  -> $dest" -ForegroundColor Cyan
+        & robocopy $src $dest /MIR /E /Z /R:1 /W:3 /MT:8 /NFL /NDL /NP
+        if ($LASTEXITCODE -ge 8) {
+            throw "robocopy /MIR failed ($dest) exit $LASTEXITCODE"
+        }
+    }
+
+    Write-Host '  Server addon mirror complete.' -ForegroundColor Green
+}
+
+function Ensure-HCIPlaytestClientAddonsJunction {
+    param(
+        [string]$TargetAddonsDir = (Get-HCIServerAddonsDir)
+    )
+
+    Mirror-HCIPlaytestServerAddonsToClient -SourceAddonsDir $TargetAddonsDir
 }
 
 function Get-HCIPlaytestProjectLinks {
@@ -1395,6 +1472,8 @@ $script:HCILocalPlaytestModVersions = @{
     '7B4E2A1C9D6F8035' = '0.1.0'
     '5F2C8A1D9E6B4730' = '1.0.2'
     '8F3C91D4A6B27E50' = '0.0.1'
+    '9A7C4D1F3B5F6208' = '0.0.1'
+    'C8F5A3E2B6D47910' = '0.0.1'
     '66FD0AE74CD5162D' = '1.0.11'
     '7F3A9B2E4C81D5F0' = '0.0.1'
 }
@@ -1894,10 +1973,9 @@ function Ensure-HCIPlaytestLiteralHostJoinParity {
     )
 
     Write-Host ''
-    Write-Host 'Literal addon parity (prune + junction)...' -ForegroundColor Cyan
+    Write-Host 'Literal addon parity (prune server + robocopy mirror to client)...' -ForegroundColor Cyan
     Sync-HCIPlaytestServerAddonsToModList -ModIds $ModIds -ServerAddonsDir $ServerAddonsDir
-    Ensure-HCIPlaytestClientAddonsJunction -TargetAddonsDir $ServerAddonsDir
-    Write-Host '  All addon search paths junctioned to primary store' -ForegroundColor Green
+    Mirror-HCIPlaytestServerAddonsToClient -SourceAddonsDir $ServerAddonsDir
 }
 
 function Get-HCIPlaytestVmErrorModeArgs {

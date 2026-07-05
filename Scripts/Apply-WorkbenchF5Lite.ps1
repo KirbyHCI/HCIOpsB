@@ -13,6 +13,7 @@
 param(
     [switch]$F5,
     [switch]$WorldSim,
+    [switch]$LocalHQ,
     [switch]$ClearCache
 )
 
@@ -27,7 +28,7 @@ $repoRoot = Split-Path -Parent $PSScriptRoot
 $opsGproj = Join-Path $repoRoot 'addon.gproj'
 $runtimePrefab = Join-Path $repoRoot 'Prefabs\Systems\HOB_RuntimeGameModeServices.et'
 $runtimePrefabFix = "$runtimePrefab.fixed"
-$layerVariant = if ($F5) { 'f5bare' } elseif ($WorldSim) { 'worldsim' } else { 'edit' }
+$layerVariant = if ($LocalHQ) { 'playtest-local' } elseif ($F5) { 'f5bare' } elseif ($WorldSim) { 'worldsim' } else { 'edit' }
 
 function Sync-HCIOpsBWorkbenchProjects {
     $profileDir = Join-Path $env:USERPROFILE 'Documents\My Games\ArmaReforgerWorkbench\profile'
@@ -126,7 +127,11 @@ Write-Host 'After reopening Workbench:' -ForegroundColor Yellow
 Write-Host '  1. Solution should show HCIOpsB only (NOT HCIMission/hci-factionsb as a second project)' -ForegroundColor DarkGray
 Write-Host '  2. F7 HCIOpsB (F7 HCIFactionsB only when you changed factions scripts)' -ForegroundColor DarkGray
 Write-Host '  3. Open Worlds/MP/HOB_WorthyIslands.ent — skip opening mission conf first' -ForegroundColor DarkGray
-if ($F5) {
+if ($LocalHQ) {
+    Write-Host '  4. Layer is playtest-local — your PMC HQ @ ~1871/2850' -ForegroundColor DarkGray
+    Write-Host '  5. F5 -> wait for auto-GM -> press J -> deploy HFB_PMC at spawn point' -ForegroundColor DarkGray
+}
+elseif ($F5) {
     Write-Host '  4. Layer is f5bare — F5 -> press J for Game Master' -ForegroundColor DarkGray
 }
 elseif ($WorldSim) {

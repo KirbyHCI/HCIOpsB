@@ -90,10 +90,6 @@ class HOB_BreachableDoorBridge
 	{
 		if (!door)
 			return;
-
-		BaseDoorComponent doorComp = BaseDoorComponent.Cast(door.FindComponent(BaseDoorComponent));
-		if (doorComp)
-			doorComp.SetLockDestroyed();
 	}
 
 	static bool TryUnlockByBreach(IEntity door, string reason)

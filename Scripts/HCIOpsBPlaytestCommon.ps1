@@ -119,11 +119,14 @@ function Test-HCIOpsBCustomPmcHqLayer {
 
 function Get-HCIOpsBDirectSpawnPreset {
     param(
-        [ValidateSet('Civ', 'Cop', 'GRS', 'ION')]
+        [ValidateSet('Civ', 'Cop', 'GRS', 'ION', 'PMC')]
         [string]$SpawnAs
     )
 
     switch ($SpawnAs) {
+        'PMC' {
+            return Get-HCIOpsBPmcDirectSpawnPreset
+        }
         'Civ' {
             return @{
                 Prefab = '{22E43956740A6794}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Randomized.et'
@@ -155,16 +158,45 @@ function Get-HCIOpsBDirectSpawnPreset {
     }
 }
 
+function Write-HCIOpsBLayerFile {
+    param(
+        [string]$LayerPath,
+        [string]$Text
+    )
+
+    $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($LayerPath, $Text, $utf8NoBom)
+}
+
+function Remove-HCIOpsBLayerDuplicateFactionManager {
+    param([string]$LayerPath)
+
+    $text = Get-Content -LiteralPath $LayerPath -Raw
+    $updated = [regex]::Replace(
+        $text,
+        '(?ms)^SCR_FactionManager\s+HOB_FactionManager1\s*:.*?^\}\r?\n',
+        ''
+    )
+    if ($updated -ne $text) {
+        Write-HCIOpsBLayerFile -LayerPath $LayerPath -Text $updated
+    }
+}
+
 function Set-HCIOpsBDirectSpawnOnLayer {
     param(
         [string]$LayerPath,
-        [ValidateSet('Civ', 'Cop', 'GRS', 'ION')]
+        [ValidateSet('Civ', 'Cop', 'GRS', 'ION', 'PMC')]
         [string]$SpawnAs
     )
 
     $preset = Get-HCIOpsBDirectSpawnPreset -SpawnAs $SpawnAs
     if (-not $preset) {
         throw "Unknown SpawnAs preset: $SpawnAs"
+    }
+
+    $requireSelection = 1
+    if ($preset.ContainsKey('RequireCharacterSelection') -and -not $preset.RequireCharacterSelection) {
+        $requireSelection = 0
     }
 
     $text = Get-Content -LiteralPath $LayerPath -Raw
@@ -179,6 +211,7 @@ function Set-HCIOpsBDirectSpawnOnLayer {
    m_sCharacterPrefab "$($preset.Prefab)"
    m_sSpawnFaction "$($preset.Faction)"
    m_sSpawnLabel "$($preset.Label)"
+   m_bRequireCharacterSelection $requireSelection
   }
 "@
 
@@ -192,14 +225,57 @@ function Set-HCIOpsBDirectSpawnOnLayer {
     # Spawn mode is a player-body flow, not GM deployment.
     $text = [regex]::Replace($text, '(m_bAutoGrantGameMaster\s+)\d+', '${1}0', 1)
 
-    Set-Content -LiteralPath $LayerPath -Value $text -Encoding UTF8
+    # GameMode_Editor_Full already owns a FactionManager — never add a second on the layer.
+    Remove-HCIOpsBLayerDuplicateFactionManager -LayerPath $LayerPath
+
+    Write-HCIOpsBLayerFile -LayerPath $LayerPath -Text $text
+}
+
+function Remove-HCIOpsBDirectSpawnFromLayer {
+    param([string]$LayerPath)
+
+    if (-not (Test-Path -LiteralPath $LayerPath)) {
+        return
+    }
+
+    $text = Get-Content -LiteralPath $LayerPath -Raw
+    $updated = [regex]::Replace(
+        $text,
+        '(?ms)^\s+HOB_DirectSpawnBootstrapComponent\s+.*?\r?\n\s+\}\r?\n',
+        ''
+    )
+    if ($updated -eq $text) {
+        return
+    }
+
+    $updated = [regex]::Replace($updated, '(m_bAutoGrantGameMaster\s+)0', '${1}1', 1)
+    Write-HCIOpsBLayerFile -LayerPath $LayerPath -Text $updated
+}
+
+function Repair-HCIOpsBPlaytestLayerFile {
+    param([string]$LayerPath)
+
+    Remove-HCIOpsBLayerDuplicateFactionManager -LayerPath $LayerPath
+    Remove-HCIOpsBDirectSpawnFromLayer -LayerPath $LayerPath
+}
+
+function Ensure-HCIOpsBStablePlaytestLayer {
+    param(
+        [ValidateSet('VPS', 'STANDALONE', 'LOCAL')]
+        [string]$IntegrationMode = 'LOCAL'
+    )
+
+    Ensure-HCIOpsBPlaytestLayer -IntegrationMode $IntegrationMode -SpawnAs ''
+    $target = Join-Path (Join-Path $script:HCIOpsBPlaytestRoot 'Worlds\MP\HOB_WorthyIslands_Layers') 'default.layer'
+    Repair-HCIOpsBPlaytestLayerFile -LayerPath $target
+    Write-Host '  default.layer: stable playtest (GM deploy, no DirectSpawn injection)' -ForegroundColor Green
 }
 
 function Ensure-HCIOpsBPlaytestLayer {
     param(
         [ValidateSet('VPS', 'STANDALONE', 'LOCAL')]
         [string]$IntegrationMode = 'STANDALONE',
-        [ValidateSet('', 'Civ', 'Cop', 'GRS', 'ION')]
+        [ValidateSet('', 'Civ', 'Cop', 'GRS', 'ION', 'PMC')]
         [string]$SpawnAs = ''
     )
 
@@ -213,6 +289,7 @@ function Ensure-HCIOpsBPlaytestLayer {
             return
         }
 
+        Repair-HCIOpsBPlaytestLayerFile -LayerPath $target
         Write-Host '  default.layer: keeping your PMC HQ placements (not overwriting with template)' -ForegroundColor Yellow
         return
     }
@@ -232,6 +309,9 @@ function Ensure-HCIOpsBPlaytestLayer {
     Copy-Item -LiteralPath $source -Destination $target -Force
     if ($SpawnAs) {
         Set-HCIOpsBDirectSpawnOnLayer -LayerPath $target -SpawnAs $SpawnAs
+    }
+    else {
+        Repair-HCIOpsBPlaytestLayerFile -LayerPath $target
     }
     if ($SpawnAs) {
         Write-Host "  default.layer <- $sourceName (WorldSim $IntegrationMode + injected direct spawn $SpawnAs)" -ForegroundColor Green
@@ -367,38 +447,97 @@ function Prepare-HCIOpsBPlaytestClientJoin {
     }
 
     $modIds = @(Get-HCIOpsBPlaytestMatchedModIds)
-    Ensure-HCIPlaytestLiteralHostJoinParity -ModIds $modIds
+    if (-not $serverRunning) {
+        Ensure-HCIPlaytestLiteralHostJoinParity -ModIds $modIds
+    }
+    else {
+        Write-Host '  Server running — robocopy mirror only (no prune/redeploy)' -ForegroundColor Yellow
+        Mirror-HCIPlaytestServerAddonsToClient
+    }
     return $modIds
+}
+
+function Get-HCIOpsBServerSessionFromLog {
+    param(
+        [string]$ServerLogRoot = (Join-Path $env:USERPROFILE 'Documents\My Games\ArmaReforgerServer-HCIOpsB\logs'),
+        [string]$ScenarioHint = ''
+    )
+
+    $sessions = @(Get-ChildItem -LiteralPath $ServerLogRoot -Directory -Filter 'logs_*' -ErrorAction SilentlyContinue |
+        Sort-Object LastWriteTime -Descending)
+
+    foreach ($session in $sessions) {
+        $console = Join-Path $session.FullName 'console.log'
+        if (-not (Test-Path -LiteralPath $console)) { continue }
+        $head = Get-Content -LiteralPath $console -TotalCount 20 -ErrorAction SilentlyContinue
+        $headText = ($head -join ' ')
+        if ($headText -notmatch '-server ') { continue }
+        if ($ScenarioHint -and $headText -notmatch [regex]::Escape($ScenarioHint)) { continue }
+        return $session
+    }
+
+    return $null
+}
+
+function Get-HCIOpsBServerModIdsFromLog {
+    param(
+        [string]$ServerLogRoot = (Join-Path $env:USERPROFILE 'Documents\My Games\ArmaReforgerServer-HCIOpsB\logs'),
+        [string]$ScenarioHint = ''
+    )
+
+    $session = Get-HCIOpsBServerSessionFromLog -ServerLogRoot $ServerLogRoot -ScenarioHint $ScenarioHint
+    if (-not $session) { return @() }
+
+    $console = Join-Path $session.FullName 'console.log'
+    $line = Select-String -LiteralPath $console -Pattern '^.*CLI Params:.*-addons ' | Select-Object -First 1
+    if (-not $line) { return @() }
+
+    $m = [regex]::Match($line.Line, '-addons ([0-9A-F,]+)')
+    if (-not $m.Success) { return @() }
+
+    return @(
+        ($m.Groups[1].Value -split ',') |
+            ForEach-Object { $_.Trim().ToUpper() } |
+            Where-Object { $_ }
+    )
+}
+
+function Get-HCIOpsBVanillaBastardMatchedModIds {
+    $fromLog = @(Get-HCIOpsBServerModIdsFromLog -ScenarioHint '28_VanillaBastard')
+    if ($fromLog.Count -gt 0) {
+        return $fromLog
+    }
+    return @(Get-HCIOpsBPlaytestLaunchModIds)
 }
 
 function Assert-HCIOpsBPlaytestModsMatchServerLog {
     param(
         [string[]]$ClientModIds,
-        [string]$ServerLogRoot = (Join-Path $env:USERPROFILE 'Documents\My Games\ArmaReforgerServer-HCIOpsB\logs')
+        [string]$ServerLogRoot = (Join-Path $env:USERPROFILE 'Documents\My Games\ArmaReforgerServer-HCIOpsB\logs'),
+        [string]$ScenarioHint = ''
     )
 
-    $session = Get-ChildItem -LiteralPath $ServerLogRoot -Directory -Filter 'logs_*' -ErrorAction SilentlyContinue |
-        Sort-Object Name -Descending |
-        Select-Object -First 1
-    if (-not $session) { return }
+    $serverIds = @(Get-HCIOpsBServerModIdsFromLog -ServerLogRoot $ServerLogRoot -ScenarioHint $ScenarioHint)
+    if ($serverIds.Count -eq 0) {
+        Write-Host '  Server log mod list not found (server may still be booting)' -ForegroundColor Yellow
+        return
+    }
 
-    $console = Join-Path $session.FullName 'console.log'
-    if (-not (Test-Path -LiteralPath $console)) { return }
-
-    $line = Select-String -LiteralPath $console -Pattern '^.*CLI Params:.*-addons ' | Select-Object -Last 1
-    if (-not $line) { return }
-
-    $m = [regex]::Match($line.Line, '-addons ([0-9A-F,]+)')
-    if (-not $m.Success) { return }
-
-    $serverIds = ($m.Groups[1].Value -split ',') | ForEach-Object { $_.Trim().ToUpper() } | Sort-Object
-    $clientIds = @($ClientModIds | ForEach-Object { $_.ToUpper() } | Sort-Object)
-    $diff = @(Compare-Object $serverIds $clientIds)
+    $clientIds = @($ClientModIds | ForEach-Object { $_.ToUpper() })
+    $serverSorted = @($serverIds | Sort-Object)
+    $clientSorted = @($clientIds | Sort-Object)
+    $diff = @(Compare-Object $serverSorted $clientSorted)
     $onlyServer = @($diff | Where-Object SideIndicator -eq '<=')
     $onlyClient = @($diff | Where-Object SideIndicator -eq '=>')
 
     if ($onlyServer.Count -eq 0 -and $onlyClient.Count -eq 0 -and $serverIds.Count -eq $clientIds.Count) {
-        Write-Host "  Mod list verified: $($clientIds.Count) IDs match server log" -ForegroundColor Green
+        $orderMatch = ($serverIds -join ',') -eq ($clientIds -join ',')
+        if ($orderMatch) {
+            Write-Host "  Mod list verified: $($clientIds.Count) IDs, order matches server" -ForegroundColor Green
+        }
+        else {
+            Write-Host "  Mod IDs match ($($clientIds.Count)) but ORDER differs - using server log order for join" -ForegroundColor Yellow
+        }
         return
     }
 
@@ -408,12 +547,12 @@ Server/client -addons mismatch (server $($serverIds.Count) vs client $($clientId
 Only on server: $($onlyServer.InputObject -join ', ')
 Only on client: $($onlyClient.InputObject -join ', ')
 
-Re-run Start-HCIOpsBPlaytest.ps1 then Join-HCIOpsBPlaytest.ps1 (join redeploys HCIOpsB before launch).
+Restart server, then join again without redeploying local projects while server is up.
 "@
 }
 
 function Get-HCIOpsBSpawnTestScenarioId {
-    return '{8F3C91D400000004}Missions/26_HOB_WorthyIslands_SpawnTest.conf'
+    return '{8F3C91D400000003}Missions/25_HOB_WorthyIslands.conf'
 }
 
 function Get-HCIOpsBSpawnTestLaunchModIds {
@@ -434,21 +573,31 @@ function Start-HCIOpsBSpawnTestServer {
         -RuntimeModIds (Get-HCIOpsBPlaytestMatchedModIds)
 }
 
-function Ensure-HCIOpsBPmcSpawnLayer {
-    $layerDir = Join-Path $script:HCIOpsBPlaytestRoot 'Worlds\MP\HOB_WorthyIslands_Layers'
-    $source = Join-Path $layerDir 'default.layer.pmc-spawn'
-    $target = Join-Path $layerDir 'default.layer'
+function Ensure-HCIOpsBLocalNoSimLayer {
+    Ensure-HCIOpsBStablePlaytestLayer -IntegrationMode STANDALONE
+}
 
-    if (-not (Test-Path -LiteralPath $source)) {
-        throw "Missing PMC spawn layer: $source"
+function Set-HCIOpsBPmcDirectSpawnOnLayer {
+    param([string]$LayerPath)
+
+    Set-HCIOpsBDirectSpawnOnLayer -LayerPath $LayerPath -SpawnAs PMC
+}
+
+function Get-HCIOpsBPmcDirectSpawnPreset {
+    return @{
+        Prefab = '{9A7C4D1F00000181}Prefabs/Characters/PMC/HFB_PMC_Rifleman_M4.et'
+        Faction = 'HFB_PMC'
+        Label = 'hfb pmc rifleman'
+        RequireCharacterSelection = $false
     }
+}
 
-    Copy-Item -LiteralPath $source -Destination $target -Force
-    Write-Host '  default.layer <- default.layer.pmc-spawn (HFB PMC rifleman direct spawn)' -ForegroundColor Green
+function Ensure-HCIOpsBPmcSpawnLayer {
+    Ensure-HCIOpsBStablePlaytestLayer -IntegrationMode LOCAL
 }
 
 function Get-HCIOpsBPmcSpawnScenarioId {
-    return '{8F3C91D400000005}Missions/26_HOB_WorthyIslands_PmcSpawn.conf'
+    return '{8F3C91D400000003}Missions/25_HOB_WorthyIslands.conf'
 }
 
 function Start-HCIOpsBPmcSpawnServer {
@@ -465,7 +614,74 @@ function Start-HCIOpsBPmcSpawnServer {
         -RuntimeModIds (Get-HCIOpsBPlaytestMatchedModIds)
 }
 
+function Install-HCIOpsBVanillaBastardProjects {
+    $serverAddonsDir = Get-HCIServerAddonsDir
+    if (-not (Test-Path -LiteralPath $serverAddonsDir)) {
+        New-Item -ItemType Directory -Path $serverAddonsDir -Force | Out-Null
+    }
+
+    $factionsRoot = Get-HCIFactionsBRoot -ProjectRoot $script:HCIOpsBPlaytestRoot
+    $patchesRoot = Join-Path (Split-Path -Parent $script:HCIOpsBPlaytestRoot) 'HCIMission\hci-patches'
+    $projects = @(
+        @{
+            Folder = 'HCIOpsB_8F3C91D4A6B27E50'
+            Title  = 'HCI Ops B'
+            Path   = $script:HCIOpsBPlaytestRoot
+        },
+        @{
+            Folder = 'HCIFactionsB_9A7C4D1F3B5F6208'
+            Title  = 'HCI FactionsB'
+            Path   = $factionsRoot
+        },
+        @{
+            Folder = 'HCIPatches_C8F5A3E2B6D47910'
+            Title  = 'HCI Patches'
+            Path   = $patchesRoot
+        }
+    )
+
+    Write-Host ''
+    Write-Host 'Deploying vanilla bastard local projects ...' -ForegroundColor Cyan
+    foreach ($project in $projects) {
+        if (-not (Test-Path -LiteralPath $project.Path)) {
+            throw "Project folder not found for $($project.Title): $($project.Path)"
+        }
+        $destPath = Join-Path $serverAddonsDir $project.Folder
+        Copy-HCIPlaytestProjectSnapshot -SourcePath $project.Path -DestPath $destPath -Title $project.Title
+    }
+
+    Ensure-HCIOpsBServerResourceDatabase -SourceRoot $script:HCIOpsBPlaytestRoot -ServerAddonsDir $serverAddonsDir
+
+    $versions = Get-HCILocalPlaytestModVersions
+    foreach ($entry in @(
+        @{ Id = '8F3C91D4A6B27E50'; Folder = 'HCIOpsB_8F3C91D4A6B27E50'; Name = 'HCI Ops B' }
+        @{ Id = '9A7C4D1F3B5F6208'; Folder = 'HCIFactionsB_9A7C4D1F3B5F6208'; Name = 'HCI FactionsB' }
+        @{ Id = 'C8F5A3E2B6D47910'; Folder = 'HCIPatches_C8F5A3E2B6D47910'; Name = 'HCI Patches' }
+    )) {
+        if ($versions.ContainsKey($entry.Id)) {
+            Write-HCILocalModServerData -FolderPath (Join-Path $serverAddonsDir $entry.Folder) `
+                -ModId $entry.Id -Name $entry.Name -Version $versions[$entry.Id]
+        }
+    }
+
+    Write-Host "  Server addons: $serverAddonsDir" -ForegroundColor DarkGray
+}
+
 function Install-HCIOpsBServerProjects {
+    if ($env:HCI_PLAYTEST_MODS_LIST -and (Test-Path -LiteralPath $env:HCI_PLAYTEST_MODS_LIST)) {
+        $coreList = (Resolve-Path -LiteralPath (Get-HCIOpsBVanillaCoreModsListPath)).Path
+        $bastardList = (Resolve-Path -LiteralPath (Get-HCIOpsBVanillaBastardModsListPath)).Path
+        $activeList = (Resolve-Path -LiteralPath $env:HCI_PLAYTEST_MODS_LIST).Path
+        if ($activeList -eq $coreList) {
+            Install-HCIOpsBVanillaCoreProjects
+            return
+        }
+        if ($activeList -eq $bastardList) {
+            Install-HCIOpsBVanillaBastardProjects
+            return
+        }
+    }
+
     $serverAddonsDir = Get-HCIServerAddonsDir
     if (-not (Test-Path -LiteralPath $serverAddonsDir)) {
         New-Item -ItemType Directory -Path $serverAddonsDir -Force | Out-Null
@@ -510,17 +726,40 @@ function Start-HCIOpsBDedicatedServer {
         [int]$BindPort = 2001,
         [string]$ServerPath = '',
         [scriptblock]$LayerSetup = { Ensure-HCIOpsBPlaytestLayer -IntegrationMode STANDALONE },
-        [string[]]$RuntimeModIds = $null
+        [string[]]$RuntimeModIds = $null,
+        [switch]$VanillaBastard,
+        [switch]$VanillaCore
     )
 
-    $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBPlaytestModsListPath
+    if ($VanillaCore) {
+        $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBVanillaCoreModsListPath
+    }
+    elseif ($VanillaBastard) {
+        $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBVanillaBastardModsListPath
+    }
+    elseif ($env:HCI_PLAYTEST_MODS_LIST -and (Test-Path -LiteralPath $env:HCI_PLAYTEST_MODS_LIST)) {
+        $coreList = (Resolve-Path -LiteralPath (Get-HCIOpsBVanillaCoreModsListPath)).Path
+        $bastardList = (Resolve-Path -LiteralPath (Get-HCIOpsBVanillaBastardModsListPath)).Path
+        $activeList = (Resolve-Path -LiteralPath $env:HCI_PLAYTEST_MODS_LIST).Path
+        if ($activeList -eq $coreList -or $activeList -eq $bastardList) {
+            Remove-Item Env:HCI_PLAYTEST_MODS_LIST -ErrorAction SilentlyContinue
+        }
+    }
+    if (-not $env:HCI_PLAYTEST_MODS_LIST) {
+        $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBPlaytestModsListPath
+    }
     Set-HCIPlaytestRelaxedModValidation -Enabled $true
 
     & $LayerSetup
     Install-HCIOpsBServerProjects
     Restore-HCIPlaytestAmbientModsFromQuarantine
 
-    $allModIds = Get-HCIOpsBPlaytestLaunchModIds
+    if ($RuntimeModIds) {
+        $allModIds = @($RuntimeModIds)
+    }
+    else {
+        $allModIds = Get-HCIOpsBPlaytestLaunchModIds
+    }
     $missing = Sync-HCIPlaytestServerModFolders -ModIds $allModIds
     if ($missing.Count -gt 0) {
         throw @"
@@ -587,4 +826,288 @@ Install from Steam -> Tools -> Arma Reforger Server
     Write-Host "Server started (PID $($proc.Id))." -ForegroundColor Green
     Write-Host 'Wait for the server console to finish loading the world, then join.' -ForegroundColor Yellow
     return $proc
+}
+
+function Read-GprojDependencyModIds {
+    param([string]$GprojPath)
+
+    if (-not (Test-Path -LiteralPath $GprojPath)) {
+        return @()
+    }
+
+    $ids = [ordered]@{}
+    foreach ($match in [regex]::Matches((Get-Content -LiteralPath $GprojPath -Raw), '"([0-9A-F]{16})"')) {
+        $ids[$match.Groups[1].Value] = $true
+    }
+    return @($ids.Keys)
+}
+
+function Get-HCIOpsBVanillaBastardBlockedModIds {
+    return @(
+        '6953225C8BFB487C' # Ambient Renegades
+        '68D8F6DC0619FF94' # Ambient Civilians
+        '691950648C6A5F2A' # SEKA persistence
+    )
+}
+
+function Get-HCIOpsBVanillaBastardModsListPath {
+    return Join-Path $script:HCIOpsBPlaytestRoot 'presets\mods.vanilla-bastard.txt'
+}
+
+function Get-HCIOpsBVanillaBastardModIds {
+    $blockedIds = [System.Collections.Generic.HashSet[string]]::new(
+        [System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($modId in (Get-HCIOpsBVanillaBastardBlockedModIds)) {
+        [void]$blockedIds.Add($modId)
+    }
+
+    $factionsRoot = Get-HCIFactionsBRoot -ProjectRoot $script:HCIOpsBPlaytestRoot
+    $hciMissionRoot = Join-Path (Split-Path -Parent $script:HCIOpsBPlaytestRoot) 'HCIMission'
+    $ids = [ordered]@{}
+
+    foreach ($path in @(
+        (Get-HCIOpsBVanillaBastardModsListPath)
+        (Join-Path $script:HCIOpsBPlaytestRoot 'presets\mods.factionsb-compile.txt')
+    )) {
+        foreach ($modId in (Read-HCIOpsBModIdList -Path $path)) {
+            if (-not $blockedIds.Contains($modId)) { $ids[$modId] = $true }
+        }
+    }
+
+    foreach ($gproj in @(
+        (Join-Path $script:HCIOpsBPlaytestRoot 'addon.gproj')
+        (Join-Path $factionsRoot 'addon.gproj')
+        (Join-Path $hciMissionRoot 'hci-patches\addon.gproj')
+    )) {
+        foreach ($modId in (Read-GprojDependencyModIds -GprojPath $gproj)) {
+            if (-not $blockedIds.Contains($modId)) { $ids[$modId] = $true }
+        }
+    }
+
+    foreach ($modId in (Get-HCIPlaytestLocalModIds)) {
+        if (-not $blockedIds.Contains($modId)) { $ids[$modId.ToUpperInvariant()] = $true }
+    }
+
+    # HCIPatches is a local sibling project, not in HCIOpsB Get-HCIPlaytestLocalModIds.
+    $ids['C8F5A3E2B6D47910'] = $true
+
+    return @($ids.Keys)
+}
+
+function Get-HCIOpsBVanillaBastardScenarioId {
+    return '{8F3C91D400000007}Missions/28_VanillaBastard.conf'
+}
+
+function Backup-HCIOpsBPmcLayerIfNeeded {
+    $layerDir = Join-Path $script:HCIOpsBPlaytestRoot 'Worlds\MP\HOB_WorthyIslands_Layers'
+    $current = Join-Path $layerDir 'default.layer'
+    $backup = Join-Path $layerDir 'default.layer.pmc-hq'
+    if (-not (Test-Path -LiteralPath $current)) { return }
+    $text = Get-Content -LiteralPath $current -Raw
+    if ($text -match 'coords 18[0-9]{2}\.' -and $text -match 'HOB_Spawn_PMC|HOB_QuartermasterDesk') {
+        if (-not (Test-Path -LiteralPath $backup)) {
+            Copy-Item -LiteralPath $current -Destination $backup -Force
+            Write-Host '  Backed up PMC HQ default.layer -> default.layer.pmc-hq' -ForegroundColor DarkGray
+        }
+    }
+}
+
+function Use-HCIOpsBVanillaBastardLayer {
+    Backup-HCIOpsBPmcLayerIfNeeded
+    & (Join-Path $PSScriptRoot 'Try-WorkbenchLayer.ps1') vanilla-bastard
+}
+
+function Sync-HCIOpsBVanillaBastardAddons {
+    if (Get-Process -Name ArmaReforgerServer, ArmaReforger, ArmaReforgerWorkbench, ArmaReforgerSteam -ErrorAction SilentlyContinue) {
+        throw 'Close Reforger / Workbench / Server before syncing addons.'
+    }
+
+    $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBVanillaBastardModsListPath
+    Install-HCIOpsBVanillaBastardProjects
+    $modIds = @(Get-HCIOpsBVanillaBastardModIds)
+    Ensure-HCIPlaytestLiteralHostJoinParity -ModIds $modIds -RepoRoot $script:HCIOpsBPlaytestRoot
+    return $modIds
+}
+
+function Start-HCIOpsBVanillaBastardServer {
+    param([int]$BindPort = 2001)
+
+    $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBVanillaBastardModsListPath
+    Set-HCIPlaytestRelaxedModValidation -Enabled $true
+    Ensure-LocalWorldSimApi | Out-Null
+    Use-HCIOpsBVanillaBastardLayer
+    Install-HCIOpsBVanillaBastardProjects
+
+    $modIds = @(Get-HCIOpsBPlaytestLaunchModIds)
+    $missing = Sync-HCIPlaytestServerModFolders -ModIds $modIds
+    if ($missing.Count -gt 0) {
+        throw @"
+Missing $($missing.Count) workshop mod folder(s) for vanilla bastard.
+Restore full addon store: .\scripts\Setup-Workbench.ps1 -SkipPurge
+Or download: .\scripts\Sync-MissingHCIOpsBMods.ps1
+
+First missing: $($missing[0..4] -join ', ')
+"@
+    }
+
+    Ensure-HCIPlaytestLiteralHostJoinParity -ModIds $modIds -RepoRoot $script:HCIOpsBPlaytestRoot
+
+    Start-HCIOpsBDedicatedServer `
+        -ScenarioId (Get-HCIOpsBVanillaBastardScenarioId) `
+        -BindPort $BindPort `
+        -LayerSetup { } `
+        -RuntimeModIds $modIds `
+        -VanillaBastard
+}
+
+function Prepare-HCIOpsBVanillaBastardClientJoin {
+    $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBVanillaBastardModsListPath
+    $serverRunning = Get-Process -Name ArmaReforgerServer -ErrorAction SilentlyContinue
+    $modIds = @()
+    if ($serverRunning) {
+        Write-Host '  Server running — exact -addons from log + robocopy mirror' -ForegroundColor Yellow
+        $fromLog = @(Get-HCIOpsBVanillaBastardMatchedModIds)
+        $modIds = if ($fromLog.Count -gt 0) { $fromLog } else { @(Get-HCIOpsBVanillaBastardModIds) }
+        Mirror-HCIPlaytestServerAddonsToClient
+    }
+    else {
+        Install-HCIOpsBVanillaBastardProjects
+        $modIds = @(Get-HCIOpsBVanillaBastardModIds)
+        Ensure-HCIPlaytestLiteralHostJoinParity -ModIds $modIds -RepoRoot $script:HCIOpsBPlaytestRoot
+    }
+    return $modIds
+}
+
+function Get-HCIOpsBVanillaCoreModsListPath {
+    return Join-Path $script:HCIOpsBPlaytestRoot 'presets\mods.hci-opsb-vanilla-core.txt'
+}
+
+function Get-HCIOpsBVanillaCoreGprojPath {
+    return Join-Path $script:HCIOpsBPlaytestRoot 'config\addon.gproj.vanilla-core'
+}
+
+function Get-HCIOpsBVanillaCoreModIds {
+    $blockedIds = [System.Collections.Generic.HashSet[string]]::new(
+        [System.StringComparer]::OrdinalIgnoreCase)
+    foreach ($modId in (Get-HCIOpsBVanillaBastardBlockedModIds)) {
+        [void]$blockedIds.Add($modId)
+    }
+
+    $ids = [ordered]@{}
+    foreach ($modId in (Read-HCIOpsBModIdList -Path (Get-HCIOpsBVanillaCoreModsListPath))) {
+        if (-not $blockedIds.Contains($modId)) { $ids[$modId] = $true }
+    }
+
+    foreach ($modId in (Read-GprojDependencyModIds -GprojPath (Get-HCIOpsBVanillaCoreGprojPath))) {
+        if (-not $blockedIds.Contains($modId)) { $ids[$modId] = $true }
+    }
+
+    foreach ($modId in (Get-HCIPlaytestLocalModIds)) {
+        if ($modId -eq '9A7C4D1F3B5F6208' -or $modId -eq 'C8F5A3E2B6D47910') { continue }
+        if (-not $blockedIds.Contains($modId)) { $ids[$modId.ToUpperInvariant()] = $true }
+    }
+
+    $ids['8F3C91D4A6B27E50'] = $true
+    return @($ids.Keys)
+}
+
+function Get-HCIOpsBVanillaCoreScenarioId {
+    return '{8F3C91D400000008}Missions/29_VanillaCore.conf'
+}
+
+function Get-HCIOpsBVanillaCoreMatchedModIds {
+    $fromLog = @(Get-HCIOpsBServerModIdsFromLog -ScenarioHint '29_VanillaCore')
+    if ($fromLog.Count -gt 0) {
+        return $fromLog
+    }
+    return @(Get-HCIOpsBVanillaCoreModIds)
+}
+
+function Install-HCIOpsBVanillaCoreProjects {
+    $serverAddonsDir = Get-HCIServerAddonsDir
+    if (-not (Test-Path -LiteralPath $serverAddonsDir)) {
+        New-Item -ItemType Directory -Path $serverAddonsDir -Force | Out-Null
+    }
+
+    & (Join-Path $PSScriptRoot 'Use-HCIOpsBAddonGproj.ps1') -Variant VanillaCore | Out-Null
+
+    $projects = @(
+        @{
+            Folder = 'HCIOpsB_8F3C91D4A6B27E50'
+            Title  = 'HCI Ops B'
+            Path   = $script:HCIOpsBPlaytestRoot
+        }
+    )
+
+    Write-Host ''
+    Write-Host 'Deploying vanilla core local project (HCIOpsB only) ...' -ForegroundColor Cyan
+    foreach ($project in $projects) {
+        if (-not (Test-Path -LiteralPath $project.Path)) {
+            throw "Project folder not found for $($project.Title): $($project.Path)"
+        }
+        $destPath = Join-Path $serverAddonsDir $project.Folder
+        Copy-HCIPlaytestProjectSnapshot -SourcePath $project.Path -DestPath $destPath -Title $project.Title
+    }
+
+    Ensure-HCIOpsBServerResourceDatabase -SourceRoot $script:HCIOpsBPlaytestRoot -ServerAddonsDir $serverAddonsDir
+
+    $versions = Get-HCILocalPlaytestModVersions
+    if ($versions.ContainsKey('8F3C91D4A6B27E50')) {
+        Write-HCILocalModServerData -FolderPath (Join-Path $serverAddonsDir 'HCIOpsB_8F3C91D4A6B27E50') `
+            -ModId '8F3C91D4A6B27E50' -Name 'HCI Ops B' -Version $versions['8F3C91D4A6B27E50']
+    }
+
+    Write-Host "  Server addons: $serverAddonsDir" -ForegroundColor DarkGray
+}
+
+function Use-HCIOpsBVanillaCoreLayer {
+    Backup-HCIOpsBPmcLayerIfNeeded
+    & (Join-Path $PSScriptRoot 'Try-WorkbenchLayer.ps1') vanilla-core
+}
+
+function Start-HCIOpsBVanillaCoreServer {
+    param([int]$BindPort = 2001)
+
+    $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBVanillaCoreModsListPath
+    Set-HCIPlaytestRelaxedModValidation -Enabled $true
+    Use-HCIOpsBVanillaCoreLayer
+    Install-HCIOpsBVanillaCoreProjects
+
+    $modIds = @(Get-HCIOpsBVanillaCoreModIds)
+    $missing = Sync-HCIPlaytestServerModFolders -ModIds $modIds
+    if ($missing.Count -gt 0) {
+        throw @"
+Missing $($missing.Count) workshop mod folder(s) for vanilla core.
+Restore full addon store: .\scripts\Setup-Workbench.ps1 -SkipPurge
+
+First missing: $($missing[0..4] -join ', ')
+"@
+    }
+
+    Ensure-HCIPlaytestLiteralHostJoinParity -ModIds $modIds -RepoRoot $script:HCIOpsBPlaytestRoot
+
+    Start-HCIOpsBDedicatedServer `
+        -ScenarioId (Get-HCIOpsBVanillaCoreScenarioId) `
+        -BindPort $BindPort `
+        -LayerSetup { } `
+        -RuntimeModIds $modIds `
+        -VanillaCore
+}
+
+function Prepare-HCIOpsBVanillaCoreClientJoin {
+    $env:HCI_PLAYTEST_MODS_LIST = Get-HCIOpsBVanillaCoreModsListPath
+    $serverRunning = Get-Process -Name ArmaReforgerServer -ErrorAction SilentlyContinue
+    $modIds = @()
+    if ($serverRunning) {
+        Write-Host '  Server running — exact -addons from log + robocopy mirror' -ForegroundColor Yellow
+        $fromLog = @(Get-HCIOpsBVanillaCoreMatchedModIds)
+        $modIds = if ($fromLog.Count -gt 0) { $fromLog } else { @(Get-HCIOpsBVanillaCoreModIds) }
+        Mirror-HCIPlaytestServerAddonsToClient
+    }
+    else {
+        Install-HCIOpsBVanillaCoreProjects
+        $modIds = @(Get-HCIOpsBVanillaCoreModIds)
+        Ensure-HCIPlaytestLiteralHostJoinParity -ModIds $modIds -RepoRoot $script:HCIOpsBPlaytestRoot
+    }
+    return $modIds
 }

@@ -14,6 +14,7 @@ param(
     [switch]$Local,
     [switch]$Vps,
     [switch]$JoinDebug,
+    [switch]$NoWorldSim,
     [switch]$WorldSim,
     [switch]$AutoJoin,
     [string]$ServerPath,
@@ -29,12 +30,12 @@ $ScriptRoot = if ($PSScriptRoot) { $PSScriptRoot } else { Split-Path -Parent $My
 
 Assert-HCIPlaytestAppsClosed
 
-# Default: mission dev (-Local LOCAL_AMENITIES) unless -JoinDebug
-if (-not $JoinDebug -and -not ($Local -or $WorldSim -or $Vps)) {
+# Default: mission dev (-Local LOCAL_AMENITIES) unless -JoinDebug / -NoWorldSim
+if (-not $JoinDebug -and -not $NoWorldSim -and -not ($Local -or $WorldSim -or $Vps)) {
     $Local = $true
 }
 
-if ($Local) {
+if ($Local -and -not $NoWorldSim) {
     $WorldSim = $true
 }
 
@@ -43,6 +44,14 @@ if ($JoinDebug) {
     Write-Host 'HCI Ops playtest — JoinDebug (GM only, no RuntimeGameModeServices)' -ForegroundColor Cyan
     Write-Host ''
     $startArgs = @{ LayerSetup = ${function:Ensure-HCIOpsBDedicatedPlaytestLayer} }
+    if ($ServerPath) { $startArgs['ServerPath'] = $ServerPath }
+    Start-HCIOpsBDedicatedServer @startArgs | Out-Null
+}
+elseif ($NoWorldSim) {
+    Write-Host ''
+    Write-Host 'HCI Ops playtest — local HQ, STANDALONE WorldSim, GM deploy (J)' -ForegroundColor Cyan
+    Write-Host ''
+    $startArgs = @{ LayerSetup = ${function:Ensure-HCIOpsBLocalNoSimLayer} }
     if ($ServerPath) { $startArgs['ServerPath'] = $ServerPath }
     Start-HCIOpsBDedicatedServer @startArgs | Out-Null
 }

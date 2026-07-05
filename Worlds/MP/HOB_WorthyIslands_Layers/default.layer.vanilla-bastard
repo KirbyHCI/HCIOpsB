@@ -1,0 +1,69 @@
+// Vanilla bastard — FIA player, US army, USSR rebel, CIV syndicate. Vanilla prefabs only.
+// Edit THIS file. Run .\scripts\Start-HCIOpsBVanillaBastard.ps1 -F5 or -Join
+SCR_BaseGameMode HOB_GameMode1 : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
+ components {
+  HOB_WorldSimGameModeComponent "{8F3C91D400000153}" {
+   m_eIntegrationMode STANDALONE
+   m_ePlaytestProfile LOCAL_READONLY
+   m_sWorldSimBaseUrlOverride "http://127.0.0.1:8795"
+  }
+  HOB_DeferredWorldSimComponent "{8F3C91D400000156}" {
+   m_fJoinStableSeconds 8
+  }
+  HOB_DeferredAmbientCiviliansComponent "{8F3C91D400000152}" {
+   m_bEnableAmbientCivilians 0
+  }
+  HOB_FactionRelationsComponent "{8F3C91D400000157}" {
+   m_sPmcFaction "FIA"
+   m_sLeFaction "FIA"
+   m_sArmyFaction "US"
+   m_sCivFaction "CIV"
+   m_sRebelFaction "USSR"
+   m_sSyndicateFaction "CIV"
+  }
+  HOB_SpawnCatalogComponent "{8F3C91D400000158}" {
+   m_rRebelActorPrefab "{84B40583F4D1B7A3}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Rifleman.et"
+   m_rSyndicateCovertPrefab "{22E43956740A6794}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Randomized.et"
+   m_rSyndicateOvertPrefab "{22E43956740A6794}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Randomized.et"
+   m_rSyndicateBossPrefab "{22E43956740A6794}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Randomized.et"
+   m_rCivilianPrefab "{22E43956740A6794}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Randomized.et"
+   m_rBusinessCivilianPrefab "{22E43956740A6794}Prefabs/Characters/Factions/CIV/GenericCivilians/Character_CIV_Randomized.et"
+   m_rLeCommanderPrefab "{84B40583F4D1B7A3}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Rifleman.et"
+   m_rLePoliceResponderPrefab "{84B40583F4D1B7A3}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Rifleman.et"
+   m_rArmyResponderPrefab "{6E1D0272C80A66D9}Prefabs/Characters/Factions/BLUFOR/US_Army/Character_US_Rifleman.et"
+   m_rPmcResponderPrefab "{84B40583F4D1B7A3}Prefabs/Characters/Factions/INDFOR/FIA/Character_FIA_Rifleman.et"
+   m_rPoliceVehiclePrefab "{0B4A8D8FAED6BC1F}Prefabs/Vehicles/Wheeled/UAZ469/UAZ469_base.et"
+   m_rPmcM923BlackPrefab "{3A479ADCB9510E69}Prefabs/Vehicles/Wheeled/M923/M923_transport.et"
+   m_rPmcS105BlackPrefab "{3E413771E1834FB2}Prefabs/Vehicles/Wheeled/S105/S105_base.et"
+  }
+  HOB_PlaytestHostGmComponent "{8F3C91D400000141}" {
+   m_bAllowGameMaster 1
+   m_bAutoGrantGameMaster 1
+   m_bGrantAfterSpawn 0
+   m_sAutoGmPlayerName "KirbyHCI"
+  }
+ }
+ coords 1250 10 3168
+}
+SCR_AIWorld HOB_AIWorld1 : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ coords 1250 10 3168
+}
+PerceptionManager HOB_PerceptionManager1 : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 1250 10 3168
+}
+SCR_SpawnPoint HOB_Spawn_FIA : "{E7F4D5562F48DDE4}Prefabs/MP/Spawning/SpawnPoint_Base.et" {
+ coords 1242 0.875 3176
+ angleY 180
+ m_sFaction "FIA"
+ m_Info SCR_UIInfo "{8F3C91D400000201}" {
+  Name "FIA (player)"
+ }
+}
+GenericEntity HOB_CargoDepot_Vanilla : "{8F3C91D400000638}Prefabs/Logistics/HOB_CargoDepot_Container.et" {
+ coords 1234 0.875 3188
+ angles 0 45 0
+}
+Vehicle HOB_Truck_M923_Vanilla : "{3A479ADCB9510E69}Prefabs/Vehicles/Wheeled/M923/M923_transport.et" {
+ coords 1248 0.875 3194
+ angles 0 135 0
+}

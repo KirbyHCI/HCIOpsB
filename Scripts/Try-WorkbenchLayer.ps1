@@ -10,7 +10,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('edit', 'f5bare', 'full', 'spawntest', 'pmc-spawn', 'playable', 'worldsim', 'worldsim-standalone', 'playtest-local')]
+    [ValidateSet('edit', 'f5bare', 'spawntest', 'playable', 'worldsim', 'worldsim-standalone', 'playtest-local', 'vanilla-bastard', 'vanilla-core', 'feature-baseline', 'workbench-full', 'playtest-vps', 'playtest-standalone')]
     [string]$Test = 'edit',
 
     [switch]$ClearCache
@@ -86,8 +86,23 @@ elseif ($Test -eq 'worldsim') {
 elseif ($Test -eq 'worldsim-standalone') {
     Write-Host '  WorldSim offline — STANDALONE integration, no VPS API' -ForegroundColor DarkGray
 }
-else {
-    Write-Host '  Legacy full layer (may hang Workbench around 4%)' -ForegroundColor Yellow
+elseif ($Test -eq 'vanilla-bastard') {
+    Write-Host '  Vanilla bastard — FIA spawn, vanilla assets, local WorldSim' -ForegroundColor DarkGray
+}
+elseif ($Test -eq 'vanilla-core') {
+    Write-Host '  Vanilla core — HCIOpsB scripts only, FIA spawn, no HCIFactionsB compile' -ForegroundColor DarkGray
+}
+elseif ($Test -eq 'feature-baseline') {
+    Write-Host '  Feature baseline — PMC HQ, WorldSim OFF (run Set-HCIOpsBFeatureProfile.ps1 F00)' -ForegroundColor DarkGray
+}
+elseif ($Test -eq 'playtest-vps') {
+    Write-Host '  VPS playtest layer — dedicated server with WorldSim poll' -ForegroundColor DarkGray
+}
+elseif ($Test -eq 'playtest-standalone') {
+    Write-Host '  Local playtest — STANDALONE WorldSim, no VPS poll' -ForegroundColor DarkGray
+}
+elseif ($Test -eq 'workbench-full') {
+    Write-Host '  Workbench full stack — PMC HQ + amenities, WorldSim poll OFF (Apply-WorkbenchFullStack.ps1)' -ForegroundColor DarkGray
 }
 Write-Host ''
 Write-Host 'Close Workbench, reopen HOB_WorthyIslands.ent, F7 HCIOpsB, then F5.' -ForegroundColor Yellow

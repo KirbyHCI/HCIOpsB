@@ -1,5 +1,6 @@
-# HCIOpsB workshop preset (rev 14)
-# Approx count: 71 workshop + 3 local (HCIOpsB, HCIFactionsB, HCIPatches)
+# HCIOpsB workshop preset (rev 16 — join bisect)
+# Approx count: 57 workshop + 3 local (HCIOpsB, HCIFactionsB, HCIPatches)
+# Bisect: entire Realism Overhaul + GameMasterFX + BreachableDoors off (RPL join desync).
 # Notes:
 # - SEKA Player Persistence removed (crash triage) — persistence via HOB_PlayerAccountStore + Zeliks Storage.
 # - Props2Milsim (64E716545133C407) quarantined — broken GM catalog icons / F5 crash triage.
@@ -7,6 +8,7 @@
 # - Excludes: Reloadz Vehicles, Placeable Posters, CZ Scorpion, Bacon Suppressors,
 #   Pegasus Vehicle Weapons, stale HCIMission addons (hci-ops, hci-factions, island-utilities).
 # - HCIPatches (C8F5A3E2B6D47910) + Tactical Patches Pack (6254D456F56BD7D1) on mission + Workbench.
+# - Realism Overhaul (all) + GameMasterFX + BreachableDoors off for dedicated-join bisect (rev 16).
 
 # Map + faction foundations
 596CB4A0AE84C08E
@@ -66,20 +68,19 @@ C8F5A3E2B6D47910
 66F959D6363C774F
 5DC80CC55F805CAE
 
-# Realism Overhaul
-632137C83DA94DD5
-631CD0023FD58D35
-631CA3F82A68518D
-631D360C3F75E01D
-631C9BBB1456E076
-6474E2D63334B43E
-653942F38B7C23DE
-631CC0C323562CC7
-631C0CCC3F4506CB
-631B695913C7781F
-646139033F5805AD
-631D61C22E30D845
-64AB5D83872CCF87
+# Realism Overhaul — DISABLED join bisect rev 16
+# 632137C83DA94DD5
+# 631CD0023FD58D35
+# 631CA3F82A68518D
+# 631D360C3F75E01D
+# 631C9BBB1456E076
+# 6474E2D63334B43E
+# 653942F38B7C23DE
+# 631CC0C323562CC7
+# 631C0CCC3F4506CB
+# 631B695913C7781F
+# 646139033F5805AD
+# 631D61C22E30D845
 
 # HCIFactionsB runtime deps (also in mods.factionsb-compile.txt)
 65EF16962A8D9840
@@ -98,9 +99,8 @@ C8F5A3E2B6D47910
 
 # Vehicles + world
 5D0D623BB27CC015
-646B350F36C6D3E4
-657AE8B1CE7C99E2
-5994AD5A9F33BE57
+# 646B350F36C6D3E4  # BreachableDoors — join bisect
+# 5994AD5A9F33BE57  # GameMasterFX — join bisect
 
 # Optional civilian variety for syndicate cover
 59B70A5A19E9B51E

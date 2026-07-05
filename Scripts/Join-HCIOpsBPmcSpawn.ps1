@@ -64,10 +64,11 @@ $argumentList = Format-ReforgerServerArgumentString (@(
 ) + (Get-HCIPlaytestVmErrorModeArgs))
 
 Write-Host ''
-Write-Host "Joining HCIOpsB PMC spawn at ${Address}:$Port" -ForegroundColor Cyan
-Write-Host '  mission:   HFB PMC rifleman at PMC base' -ForegroundColor DarkGray
+Write-Host "Joining HCIOpsB playtest at ${Address}:$Port" -ForegroundColor Cyan
+Write-Host '  mission:   PMC HQ @ Worthy — deploy with J (Game Master)' -ForegroundColor DarkGray
 Write-Host "  addons:    $clientAddonsDir" -ForegroundColor DarkGray
 Write-Host "  mods:      $($modIds.Count)" -ForegroundColor DarkGray
+Write-Host '  in-game:   wait for GM grant, press J, deploy HFB_PMC at spawn point' -ForegroundColor Cyan
 
 if (-not $SkipScriptErrorWatcher) {
     $null = Start-HCIReforgerScriptErrorWatcher

@@ -1,0 +1,103 @@
+// Feature baseline — PMC HQ @ ~1871/2850. WorldSim OFF (STANDALONE + NONE).
+// Apply: .\scripts\Set-HCIOpsBFeatureProfile.ps1 -Profile F00
+// Workbench: .\scripts\Apply-WorkbenchFeatureBaseline.ps1
+SCR_BaseGameMode HOB_GameMode1 : "{DA3986AF1B5032B7}Prefabs/MP/Modes/Editor/GameMode_Editor_Full.et" {
+ components {
+  HOB_WorldSimGameModeComponent "{8F3C91D400000153}" {
+   m_eIntegrationMode STANDALONE
+   m_ePlaytestProfile NONE
+   m_sWorldSimBaseUrlOverride ""
+   m_bFeatureOverrideAmenities 1
+   m_bFeatureEnableAmenities 0
+   m_bFeatureOverrideStatePoll 1
+   m_bFeatureEnableStatePoll 0
+   m_bFeatureOverridePresenceMode 1
+   m_eFeaturePresenceMode HOB_FEATURE_OFF
+   m_bFeatureOverridePresenceApply 1
+   m_bFeatureEnablePresenceApply 0
+   m_bFeatureOverrideDoors 1
+   m_bFeatureEnableDoors 0
+  }
+  HOB_DeferredAmbientCiviliansComponent "{8F3C91D400000152}" {
+   m_bEnableAmbientCivilians 0
+  }
+  HOB_PlaytestHostGmComponent "{8F3C91D400000141}" {
+   m_bAllowGameMaster 1
+   m_bAutoGrantGameMaster 1
+   m_bGrantAfterSpawn 0
+   m_sAutoGmPlayerName "KirbyHCI"
+  }
+  HOB_PlaytestPlayerSpawnComponent "{8F3C91D400000140}" {
+   m_bSkipRuntimeServices 0
+  }
+ }
+ coords 1871.17 2 2846.14
+}
+SCR_AIWorld HOB_AIWorld1 : "{E0A05C76552E7F58}Prefabs/AI/SCR_AIWorld.et" {
+ coords 1871.17 2 2846.14
+}
+PerceptionManager HOB_PerceptionManager1 : "{028DAEAD63E056BE}Prefabs/World/Game/PerceptionManager.et" {
+ coords 1871.17 2 2846.14
+}
+SCR_SpawnPoint HOB_Spawn_PMC : "{E7F4D5562F48DDE4}Prefabs/MP/Spawning/SpawnPoint_Base.et" {
+ coords 1870.99 2 2848.34
+ angleY 180
+ m_sFaction "HFB_PMC"
+ m_Info SCR_UIInfo "{8F3C91D400000200}" {
+  Name "HFB PMC Base"
+ }
+}
+GenericEntity HOB_GearCrate1 : "{8F3C91D400000500}Prefabs/Amenities/HOB_GearIssueCrate.et" {
+ coords 1861.597 2.742 2862.723
+ angles 0 90 0
+}
+GenericEntity HOB_BackRoomLocker1 : "{8F3C91D400000560}Prefabs/Amenities/HOB_BackRoomLocker.et" {
+ coords 1863.012 2.719 2862.647
+ angles 0 90 0
+}
+GenericEntity HOB_QuartermasterDesk1 : "{8F3C91D400000580}Prefabs/Amenities/HOB_QuartermasterDesk.et" {
+ coords 1873.52 2.201 2854.94
+ angles 0 -102 0
+}
+GenericEntity HOB_DeskCommsRadio1 : "{8F3C91D4000005B2}Prefabs/Amenities/HOB_DeskCommsRadio.et" {
+ coords 1873.81 3.252 2852.77
+ angles 0 -90 0
+}
+GenericEntity HOB_CargoDepot1 : "{8F3C91D400000638}Prefabs/Logistics/HOB_CargoDepot_Container.et" {
+ coords 1861.395 2.875 2866.729
+ angles 0 90.877 0
+}
+Vehicle HOB_Fleet_M9231 : "{9A7C4D1F00000229}Prefabs/Vehicles/PMC/HFB_PMC_M923_Transport_Uparmored.et" {
+ components {
+  HOB_PlacedFleetVehicleComponent "{8F3C91D400000704}" {
+  }
+ }
+ coords 1854.964 2 2860.96
+ angles 0 -0.132 0
+}
+Vehicle HOB_Fleet_S1051 : "{9A7C4D1F0000022B}Prefabs/Vehicles/PMC/HFB_PMC_S105_Uparmored.et" {
+ components {
+  HOB_PlacedFleetVehicleComponent "{8F3C91D400000703}" {
+  }
+ }
+ coords 1862.528 2 2842.038
+ angles 0 90 0
+}
+$grp Vehicle : "{9A7C4D1F00000233}Prefabs/Vehicles/PMC/HFB_PMC_Gatoma_Base_Uparmored.et" {
+ HOB_Fleet_Gatoma1 {
+  components {
+   HOB_PlacedFleetVehicleComponent "{8F3C91D400000701}" {
+   }
+  }
+  coords 1881.212 2 2848.383
+  angles 0 -86.143 0
+ }
+ HOB_Fleet_Gatoma2 {
+  components {
+   HOB_PlacedFleetVehicleComponent "{8F3C91D400000702}" {
+   }
+  }
+  coords 1880.934 2 2843.548
+  angles 0 -91.605 0
+ }
+}

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Fresh PMC spawn server — HFB_PMC rifleman at PMC base, no WorldSim.
+  HCIOpsB playtest server — your PMC HQ layer, GM deploy (J). No layer overwrite / DirectSpawn injection.
 
 .EXAMPLE
   .\scripts\Start-HCIOpsBPmcSpawn.ps1

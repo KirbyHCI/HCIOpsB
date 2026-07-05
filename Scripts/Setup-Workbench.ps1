@@ -19,9 +19,11 @@ param(
     [string]$ProjectRoot = '',
     [string]$HCIMissionRoot = '',
     [string]$AddonsDir = '',
+    [string]$ModsListPath = '',
     [switch]$ClearCache,
     [switch]$DownloadMissing,
-    [switch]$SkipPurge
+    [switch]$SkipPurge,
+    [switch]$VanillaCore
 )
 
 Set-StrictMode -Version Latest
@@ -32,11 +34,20 @@ if (-not $ProjectRoot) { $ProjectRoot = Split-Path -Parent $ScriptRoot }
 . (Join-Path $ScriptRoot 'Resolve-FactionsBRoot.ps1')
 $HCIOpsBRoot = $ProjectRoot
 $FactionsBRoot = Get-HCIFactionsBRoot -ProjectRoot $ProjectRoot
-if (-not $HCIMissionRoot) {
-    $HCIMissionRoot = Join-Path (Split-Path -Parent $ProjectRoot) 'HCIMission'
+$HCIMissionRoot = Join-Path (Split-Path -Parent $ProjectRoot) 'HCIMission'
+if (-not (Test-Path -LiteralPath $HCIMissionRoot)) {
+    $HCIMissionRoot = Join-Path (Split-Path -Parent $HCIOpsBRoot) 'HCIMission'
 }
+$PatchesRoot = Join-Path $HCIMissionRoot 'hci-patches'
 
-$ModsListPath = Join-Path $HCIOpsBRoot 'presets\mods.hci-opsb.txt'
+if (-not $ModsListPath) {
+    $ModsListPath = if ($VanillaCore) {
+        Join-Path $HCIOpsBRoot 'presets\mods.hci-opsb-vanilla-core.txt'
+    }
+    else {
+        Join-Path $HCIOpsBRoot 'presets\mods.hci-opsb.txt'
+    }
+}
 $FactionsBCompileListPath = Join-Path $HCIOpsBRoot 'presets\mods.factionsb-compile.txt'
 $PathsConfigPath = Join-Path $ScriptRoot 'mods.paths.json'
 $CommonPath = Join-Path $ScriptRoot 'HCIPlaytestCommon.ps1'
@@ -56,14 +67,23 @@ $LocalProjects = @(
         Folder = 'HCIFactionsB_9A7C4D1F3B5F6208'
         Path   = $FactionsBRoot
         Gproj  = Join-Path $FactionsBRoot 'addon.gproj'
+    },
+    @{
+        Title  = 'HCI Patches'
+        Guid   = 'C8F5A3E2B6D47910'
+        Folder = 'HCIPatches_C8F5A3E2B6D47910'
+        Path   = $PatchesRoot
+        Gproj  = Join-Path $PatchesRoot 'addon.gproj'
     }
 )
+if ($VanillaCore) {
+    $LocalProjects = @($LocalProjects[0])
+}
 
 $StaleLocalFolders = @(
     'HCIOps_5F2C8A1D9E6B4730'
     'HCIIslandUtilities_7B4E2A1C9D6F8035'
     'HCISonarBulletins_5F2C8A1DA2B3C4E5'
-    'HCIPatches_C8F5A3E2B6D47910'
     'HCIFactions_9A7C4D1E3B5F6208'
     'HCIDutyShirt_9A7C4D1E00001008'
     'HCIPlaytestFix_7F3A9B2E4C81D5F0'
@@ -289,7 +309,7 @@ $AddonsDir = Resolve-AddonsDir -Path $AddonsDir
 
 $workshopModIds = Read-ModIdList -Path $ModsListPath
 $factionsbCompileModIds = @()
-if (Test-Path -LiteralPath $FactionsBCompileListPath) {
+if (-not $VanillaCore -and (Test-Path -LiteralPath $FactionsBCompileListPath)) {
     $factionsbCompileModIds = Read-ModIdList -Path $FactionsBCompileListPath
 }
 
@@ -444,9 +464,16 @@ if ($needDownload.Count -gt 0 -and (Test-Path -LiteralPath $CommonPath)) {
 Write-Host ''
 Write-Host 'Workbench steps:' -ForegroundColor Cyan
 Write-Host '  1. Open Arma Reforger Tools (Workbench)'
-Write-Host "  2. File -> Add Existing -> $($LocalProjects[1].Gproj)"
-Write-Host "  3. File -> Add Existing -> $($LocalProjects[0].Gproj)"
-Write-Host '  4. F7 HCIFactionsB, then F7 HCIOpsB'
+if ($VanillaCore) {
+    Write-Host "  2. File -> Add Existing -> $($LocalProjects[0].Gproj)"
+    Write-Host '  3. F7 HCIOpsB only (no HCIFactionsB in vanilla-core stack)'
+}
+else {
+    Write-Host "  2. File -> Add Existing -> $($LocalProjects[1].Gproj)  (HCIFactionsB)"
+    Write-Host "  3. File -> Add Existing -> $($LocalProjects[2].Gproj)  (HCIPatches)"
+    Write-Host "  4. File -> Add Existing -> $($LocalProjects[0].Gproj)  (HCIOpsB)"
+    Write-Host '  5. F7 HCIPatches, F7 HCIFactionsB, F7 HCIOpsB (after editing those addons)'
+}
 Write-Host "  5. Open mission: $HCIOpsBRoot\Missions\25_HOB_WorthyIslands.conf"
 Write-Host '  6. Place HOB_RuntimeGameModeServices.et + HFB_PMC spawn (see docs/WORKBENCH-SETUP.md)'
 Write-Host '  7. Addon Manager: load only mods from presets/mods.hci-opsb.txt'

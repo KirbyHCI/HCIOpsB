@@ -5,7 +5,6 @@ GenericEntity : "{54986385A6AF77B2}Prefabs/Props/Military/Arsenal/ArsenalBoxes/A
   HOB_ReplenishingLockerComponent "{8F3C91D4000005B1}" {
    m_iRefillIntervalMs 10000
    m_iCapBlack 4
-   m_iShirtGrey 4
    m_iShirtBlack 4
    m_iShirtNavy 4
    m_iPantsBlack 4
@@ -15,6 +14,7 @@ GenericEntity : "{54986385A6AF77B2}Prefabs/Props/Military/Arsenal/ArsenalBoxes/A
    m_iCryeTopGrey 3
    m_iCryePantsBlack 3
    m_iBootsBlack 3
+   m_iSecurityId 2
    m_iUsFlagPatch 2
   }
  }

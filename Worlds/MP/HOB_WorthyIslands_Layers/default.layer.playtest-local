@@ -55,38 +55,40 @@ GenericEntity HOB_DeskCommsRadio1 : "{8F3C91D4000005B2}Prefabs/Amenities/HOB_Des
  angles 0 -90 0
 }
 GenericEntity HOB_CargoDepot1 : "{8F3C91D400000638}Prefabs/Logistics/HOB_CargoDepot_Container.et" {
- coords 1855 2.875 2870
- angles 0 180 0
-}
-Vehicle HOB_Fleet_Gatoma1 : "{9A7C4D1F00000233}Prefabs/Vehicles/PMC/HFB_PMC_Gatoma_Base_Uparmored.et" {
- components {
-  HOB_PlacedFleetVehicleComponent "{8F3C91D400000701}" {
-  }
- }
- coords 1858 2.875 2872
- angles 0 90 0
-}
-Vehicle HOB_Fleet_Gatoma2 : "{9A7C4D1F00000233}Prefabs/Vehicles/PMC/HFB_PMC_Gatoma_Base_Uparmored.et" {
- components {
-  HOB_PlacedFleetVehicleComponent "{8F3C91D400000702}" {
-  }
- }
- coords 1866 2.875 2872
- angles 0 90 0
-}
-Vehicle HOB_Fleet_S1051 : "{9A7C4D1F0000022B}Prefabs/Vehicles/PMC/HFB_PMC_S105_Uparmored.et" {
- components {
-  HOB_PlacedFleetVehicleComponent "{8F3C91D400000703}" {
-  }
- }
- coords 1874 2.875 2872
- angles 0 90 0
+ coords 1861.395 2.875 2866.729
+ angles 0 90.877 0
 }
 Vehicle HOB_Fleet_M9231 : "{9A7C4D1F00000229}Prefabs/Vehicles/PMC/HFB_PMC_M923_Transport_Uparmored.et" {
  components {
   HOB_PlacedFleetVehicleComponent "{8F3C91D400000704}" {
   }
  }
- coords 1882 2.875 2872
+ coords 1854.964 2 2860.96
+ angles 0 -0.132 0
+}
+Vehicle HOB_Fleet_S1051 : "{9A7C4D1F0000022B}Prefabs/Vehicles/PMC/HFB_PMC_S105_Uparmored.et" {
+ components {
+  HOB_PlacedFleetVehicleComponent "{8F3C91D400000703}" {
+  }
+ }
+ coords 1862.528 2 2842.038
  angles 0 90 0
+}
+$grp Vehicle : "{9A7C4D1F00000233}Prefabs/Vehicles/PMC/HFB_PMC_Gatoma_Base_Uparmored.et" {
+ HOB_Fleet_Gatoma1 {
+  components {
+   HOB_PlacedFleetVehicleComponent "{8F3C91D400000701}" {
+   }
+  }
+  coords 1881.212 2 2848.383
+  angles 0 -86.143 0
+ }
+ HOB_Fleet_Gatoma2 {
+  components {
+   HOB_PlacedFleetVehicleComponent "{8F3C91D400000702}" {
+   }
+  }
+  coords 1880.934 2 2843.548
+  angles 0 -91.605 0
+ }
 }

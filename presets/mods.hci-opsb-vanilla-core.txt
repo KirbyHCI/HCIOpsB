@@ -1,0 +1,4 @@
+# HCIOpsB vanilla core — mission scripts + workshop deps only.
+# NO HCIFactionsB (9A7C4D1F3B5F6208), NO HCIPatches (C8F5A3E2B6D47910).
+# Use with Apply-WorkbenchVanillaCore.ps1 or Start-HCIOpsBVanillaCore.ps1.
+596CB4A0AE84C08E

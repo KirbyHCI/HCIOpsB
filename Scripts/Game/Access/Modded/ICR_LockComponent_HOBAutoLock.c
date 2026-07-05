@@ -1,9 +1,2 @@
-//! Stable lock-id assignment for Breachable Doors (BD GameComponent has no moddable init hook).
-modded class ICR_LockComponent
-{
-	void HOB_AssignLockId(float lockId)
-	{
-		f_lockID = lockId;
-		Replication.BumpMe();
-	}
-}
+//! Breachable Doors bridge disabled for dedicated-join bisect.
+//! Keep this file as a harmless stub while ICR/Breachable Doors is not loaded.

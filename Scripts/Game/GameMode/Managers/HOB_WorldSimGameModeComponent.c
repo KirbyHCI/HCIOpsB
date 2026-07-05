@@ -22,6 +22,36 @@ class HOB_WorldSimGameModeComponent : SCR_BaseGameModeComponent
 	[Attribute("", UIWidgets.EditBox, "Override WorldSim base URL when playtest profile is LOCAL_*")]
 	string m_sWorldSimBaseUrlOverride;
 
+	[Attribute("0", UIWidgets.CheckBox, desc: "Override crate/fleet runtime enable (feature profile scripts)")]
+	bool m_bFeatureOverrideAmenities;
+
+	[Attribute("0", UIWidgets.CheckBox, desc: "When override set: enable BaseCrate + Fleet respawn managers")]
+	bool m_bFeatureEnableAmenities;
+
+	[Attribute("0", UIWidgets.CheckBox, desc: "Override state poll (feature profile scripts)")]
+	bool m_bFeatureOverrideStatePoll;
+
+	[Attribute("0", UIWidgets.CheckBox, desc: "When override set: poll /state /economy /relations")]
+	bool m_bFeatureEnableStatePoll;
+
+	[Attribute("0", UIWidgets.CheckBox, desc: "Override presence poll mode (feature profile scripts)")]
+	bool m_bFeatureOverridePresenceMode;
+
+	[Attribute(defvalue: "0", uiwidget: UIWidgets.ComboBox, enums: ParamEnumArray.FromEnum(HOB_FeatureRunMode), desc: "When override set: presence poll source")]
+	HOB_FeatureRunMode m_eFeaturePresenceMode;
+
+	[Attribute("0", UIWidgets.CheckBox, desc: "Override presence apply (feature profile scripts)")]
+	bool m_bFeatureOverridePresenceApply;
+
+	[Attribute("0", UIWidgets.CheckBox, desc: "When override set: spawn actors/sites from VPS presence")]
+	bool m_bFeatureEnablePresenceApply;
+
+	[Attribute("0", UIWidgets.CheckBox, desc: "Override door registry + auto-lock integration")]
+	bool m_bFeatureOverrideDoors;
+
+	[Attribute("0", UIWidgets.CheckBox, desc: "When override set: enable door stack (needs Breachable Doors mod)")]
+	bool m_bFeatureEnableDoors;
+
 	HOB_IntegrationMode GetIntegrationMode()
 	{
 		return m_eIntegrationMode;
@@ -90,6 +120,48 @@ class HOB_WorldSimGameModeComponent : SCR_BaseGameModeComponent
 			servicesEntity.FindComponent(HOB_DoorRegistryComponent));
 		if (doorRegistry)
 			doorRegistry.m_bEnabled = false;
+
+		if (m_bFeatureOverrideAmenities)
+		{
+			HOB_BaseCrateManagerComponent cratesOverride = HOB_BaseCrateManagerComponent.Cast(
+				servicesEntity.FindComponent(HOB_BaseCrateManagerComponent));
+			if (cratesOverride)
+			{
+				cratesOverride.m_bEnableCrateSpawn = m_bFeatureEnableAmenities;
+				if (m_bFeatureEnableAmenities)
+					cratesOverride.EnsureRuntimeEnabled();
+			}
+
+			HOB_VehicleRespawnManagerComponent fleetOverride = HOB_VehicleRespawnManagerComponent.Cast(
+				servicesEntity.FindComponent(HOB_VehicleRespawnManagerComponent));
+			if (fleetOverride)
+			{
+				fleetOverride.m_bEnableFleetSpawn = m_bFeatureEnableAmenities;
+				if (m_bFeatureEnableAmenities)
+					fleetOverride.EnsureRuntimeEnabled();
+			}
+		}
+
+		if (m_bFeatureOverrideStatePoll)
+			integration.m_bEnableStatePoll = m_bFeatureEnableStatePoll;
+
+		if (m_bFeatureOverridePresenceMode)
+			integration.m_ePresenceMode = m_eFeaturePresenceMode;
+
+		if (m_bFeatureOverridePresenceApply)
+			integration.m_bEnablePresenceApply = m_bFeatureEnablePresenceApply;
+
+		if (m_bFeatureOverrideDoors)
+		{
+			if (doors)
+			{
+				doors.m_bEnableDoorIntegration = m_bFeatureEnableDoors;
+				doors.m_bEnableDoorLockScan = m_bFeatureEnableDoors;
+				doors.m_bEnablePresenceSiteBinding = m_bFeatureEnableDoors;
+			}
+			if (doorRegistry)
+				doorRegistry.m_bEnabled = m_bFeatureEnableDoors;
+		}
 
 		string modeLabel = "STANDALONE";
 		if (integration.m_eMode == HOB_IntegrationMode.VPS)
