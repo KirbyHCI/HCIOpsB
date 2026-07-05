@@ -1,0 +1,29 @@
+// QM service window — vanilla glass pane + one scroll-wheel action (Open requisitions).
+GenericEntity : "{6B82AB4CBFE63D6E}Prefabs/Structures/BuildingParts/Windows/Glass_100x42/Glass_100x42.et" {
+ ID "8F3C91D400000580"
+ components {
+  HOB_QuartermasterCatalogComponent "{8F3C91D400000604}" {
+  }
+  ActionsManagerComponent "{8F3C91D400000513}" {
+   ActionContexts {
+    UserActionContext "{8F3C91D400000514}" {
+     ContextName "default"
+     Position PointInfo "{8F3C91D40000060A}" {
+      Offset 0 0 0
+     }
+     Radius 2.5
+    }
+   }
+   additionalActions {
+    HOB_QuartermasterOpenCatalogAction "{8F3C91D400000605}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo SCR_ActionUIInfo "{8F3C91D400000606}" {
+      Name "Open requisitions"
+     }
+    }
+   }
+  }
+ }
+}

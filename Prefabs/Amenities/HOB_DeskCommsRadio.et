@@ -1,0 +1,16 @@
+// ERIS dispatch desk - use any RadioStation_* vanilla prop; Role=ERIS on HOB_RadioPointComponent.
+GenericEntity : "{5262959A9618539A}Prefabs/Props/Civilian/RadioSmall_01_black.et" {
+ ID "8F3C91D4000005B2"
+ components {
+  HOB_RadioPointComponent "{8F3C91D4000005B6}" {
+   m_sRole "ERIS"
+   m_fListenRadiusM 28
+  }
+  SCR_EditableEntityComponent "{8F3C91D4000005B4}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{8F3C91D4000005B5}" {
+    Name "HOB ERIS Desk Comms"
+    Description "Dispatch desk listener. Reparent to a vanilla RadioStation_* prop if you prefer - keep Role=ERIS."
+   }
+  }
+ }
+}

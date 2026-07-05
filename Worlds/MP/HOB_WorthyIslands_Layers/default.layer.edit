@@ -1,0 +1,3 @@
+// Workbench world open — terrain only (SubScene parent is in HOB_WorthyIslands.ent).
+// No GameMode / AI / perception on layer: avoids post-load editor freeze after LoadWorld (~12s).
+// Before F5: .\scripts\Apply-WorkbenchF5Lite.ps1 -F5  then close/reopen the world, then F5.

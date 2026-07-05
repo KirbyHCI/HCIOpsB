@@ -1,0 +1,9 @@
+// Canary A - visible crate + one script component (pattern A). See docs/PREFAB-RULES.md
+GenericEntity : "{54986385A6AF77B2}Prefabs/Props/Military/Arsenal/ArsenalBoxes/ArsenalBox_Base.et" {
+ ID "8F3C91D400000620"
+ components {
+  HOB_PrefabCanaryComponent "{8F3C91D400000621}" {
+   m_sLabel "crate"
+  }
+ }
+}

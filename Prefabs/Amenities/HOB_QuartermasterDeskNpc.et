@@ -1,0 +1,14 @@
+// Quartermaster clerk — hci-ops character pattern: root ID + inherit a complete hci-factionsb character.
+// Parent HFB_LE_Detective_Jeans already has EO body + loadout chain. Child overrides name/faction only.
+SCR_ChimeraCharacter : "{9A7C4D1F00000151}Prefabs/Characters/Law/HFB_LE_Detective_Jeans.et" {
+ ID "8F3C91D400000510"
+ components {
+  SCR_EditableCharacterComponent "{520EA1D2F659C85C}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{5298E609432D192D}" {
+    Name "Quartermaster clerk (visual)"
+    Description "Visual only. Interact via HOB_QuartermasterDesk (desk radio) — Open requisitions."
+    m_sFaction "HFB_CIV"
+   }
+  }
+ }
+}

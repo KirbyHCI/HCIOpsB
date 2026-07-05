@@ -1,0 +1,8 @@
+Vehicle : "{9A7C4D1F00000229}Prefabs/Vehicles/PMC/HFB_PMC_M923_Transport_Uparmored.et" {
+ ID "8F3C91D400000714"
+ components {
+  HOB_PlacedFleetVehicleComponent "{8F3C91D400000715}" {
+   m_rRespawnPrefab "{8F3C91D400000714}Prefabs/Vehicles/Fleet/HOB_Fleet_M923_Transport.et"
+  }
+ }
+}

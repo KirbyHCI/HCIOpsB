@@ -1,0 +1,8 @@
+GameEntity {
+ ID "8F3C91D400000400"
+ components {
+  HOB_KeyItemComponent "{8F3C91D400000401}" {
+   m_sKeyId ""
+  }
+ }
+}

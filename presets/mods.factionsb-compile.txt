@@ -1,0 +1,22 @@
+# HCIFactionsB Workbench compile deps (not all loaded at mission runtime)
+# Merged with presets/mods.hci-opsb.txt by scripts/Setup-Workbench.ps1
+# Reloadz Vehicles (60CAFAA76E027A42) intentionally excluded.
+
+# dOb Gendarme / Police / Legion
+6572C02730E70F4F
+
+# Ambient Renegades (EO undercover civ parents) - disabled for freeze triage
+# 6953225C8BFB487C
+
+# Press Gear - Expanded (HF_Police_ID parent)
+65EF16962A8D9840
+
+# Attachment Framework + Core (Press Gear chain)
+645F08FA9E7CDEDE
+687CD82F6E41D627
+
+# Tactical Patches Pack (GRS GIGN/POLICE carrier patches)
+6254D456F56BD7D1
+
+# Zeliks Character (Ambient Renegades / civ parent chain)
+5D0551624969C92E

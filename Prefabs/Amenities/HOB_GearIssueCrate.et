@@ -1,0 +1,8 @@
+// Gear crate — parent ArsenalBox_Base (proven visible in HCIOpsB). Server fills ~15s after join.
+GenericEntity : "{54986385A6AF77B2}Prefabs/Props/Military/Arsenal/ArsenalBoxes/ArsenalBox_Base.et" {
+ ID "8F3C91D400000500"
+ components {
+  HOB_PlacedGearCrateComponent "{8F3C91D400000504}" {
+  }
+ }
+}

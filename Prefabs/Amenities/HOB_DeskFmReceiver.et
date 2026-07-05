@@ -1,0 +1,16 @@
+// FM desk receiver - reparent to RadioSmall_01_black (or add HOB_RadioPointComponent to your own prop).
+GenericEntity : "{5262959A9618539A}Prefabs/Props/Civilian/RadioSmall_01_black.et" {
+ ID "8F3C91D4000005C0"
+ components {
+  HOB_RadioPointComponent "{8F3C91D4000005C1}" {
+   m_sRole "FM"
+   m_fListenRadiusM 20
+  }
+  SCR_EditableEntityComponent "{8F3C91D4000005C2}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{8F3C91D4000005C3}" {
+    Name "HOB Desk FM Receiver"
+    Description "FM listener host. Role=FM - tunable station cycling ships in a follow-up."
+   }
+  }
+ }
+}

@@ -1,0 +1,31 @@
+GenericEntity : "{8F08705D73A7C711}Prefabs/Props/Industrial/CargoContainers/CargoContainer_01/CargoContainer_01_20ft_red.et" {
+ ID "8F3C91D400000638"
+ components {
+  HOB_CargoDepotComponent "{8F3C91D400000639}" {
+   m_iWorkerCount 2
+   m_fTruckRadiusM 18
+   m_fLoadDurationS 8
+  }
+  ActionsManagerComponent "{8F3C91D40000063A}" {
+   ActionContexts {
+    UserActionContext "{8F3C91D40000063B}" {
+     ContextName "default"
+     Position PointInfo "{8F3C91D40000063C}" {
+      Offset 0 1.4 0
+     }
+     Radius 4
+    }
+   }
+   additionalActions {
+    HOB_LoadCargoAction "{8F3C91D40000063D}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo SCR_ActionUIInfo "{8F3C91D40000063E}" {
+      Name "Load cargo"
+     }
+    }
+   }
+  }
+ }
+}

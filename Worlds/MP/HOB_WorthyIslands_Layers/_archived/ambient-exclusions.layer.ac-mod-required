@@ -1,0 +1,12 @@
+// Ambient Civilians (68D8F6DC0619FF94) — GM placeables that disable ALL ambient spawns globally.
+// AC_DisableAll  {FC39E27AFAEB5B99} = all pedestrian ambient civs off while present.
+// AC_VehicleDisableAll {9A55A74FF78E0F98} = all ambient road traffic off while present.
+// Ambient Renegades (6953225C8BFB487C) ships NO disable prefab — it reuses borked's AC system.
+//   It is handled in code (HOB_AmbientRenegadesFilter strips renegade prefabs) and is currently NOT loaded.
+
+GenericEntity HOB_AC_DisableAll1 : "{FC39E27AFAEB5B99}Prefabs/Systems/AC_DisableAll.et" {
+ coords 1242 0.875 3176
+}
+GenericEntity HOB_AC_VehicleDisableAll1 : "{9A55A74FF78E0F98}Prefabs/Systems/AC_VehicleDisableAll.et" {
+ coords 1242 0.875 3176
+}

@@ -1,0 +1,17 @@
+MetaFileClass {
+ Name "{8F3C91D400000175}Sounds/Bulletins/HO_Bulletin_05.wav"
+ Configurations {
+  AudioFileResourceClass PC {
+  }
+  AudioFileResourceClass XBOX_ONE : PC {
+  }
+  AudioFileResourceClass XBOX_SERIES : PC {
+  }
+  AudioFileResourceClass PS4 : PC {
+  }
+  AudioFileResourceClass PS5 : PC {
+  }
+  AudioFileResourceClass HEADLESS : PC {
+  }
+ }
+}

@@ -1,0 +1,11 @@
+// Character canary — same pattern as QM clerk. If this renders, HCIOpsB character prefabs are fixed.
+SCR_ChimeraCharacter : "{9A7C4D1F00000151}Prefabs/Characters/Law/HFB_LE_Detective_Jeans.et" {
+ ID "8F3C91D400000630"
+ components {
+  SCR_EditableCharacterComponent "{520EA1D2F659C85C}" {
+   m_UIInfo SCR_EditableEntityUIInfo "{5298E609432D192D}" {
+    Name "Prefab canary civ"
+   }
+  }
+ }
+}

@@ -1,0 +1,9 @@
+// Canary B - visible radio + one script component (pattern B). See docs/PREFAB-RULES.md
+GenericEntity : "{5262959A9618539A}Prefabs/Props/Civilian/RadioSmall_01_black.et" {
+ ID "8F3C91D400000622"
+ components {
+  HOB_PrefabCanaryComponent "{8F3C91D400000623}" {
+   m_sLabel "radio"
+  }
+ }
+}

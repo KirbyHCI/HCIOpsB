@@ -1,0 +1,33 @@
+# Mods that must NEVER appear in E:\ReforgerAddons\addons for HCIOpsB.
+# Setup-Workbench.ps1 purges anything not in mods.hci-opsb.txt + mods.factionsb-compile.txt.
+# These were found loading anyway (causing freezes/crashes) before strict purge was enforced.
+
+# Stale HCI projects (wrong tree / duplicate factions)
+5F2C8A1D9E6B4730   # HCIOps (old)
+9A7C4D1E3B5F6208    # HCIFactions (old — use HCIFactionsB 9A7C4D1F3B5F6208)
+7B4E2A1C9D6F8035    # HCIIslandUtilities
+# 5F2C8A1DA2B3C4E5  # HCISonarBulletins — now in playtest stack for ERIS audio
+C8F5A3E2B6D47910    # HCIPatches
+7F3A9B2E4C81D5F0    # HCIPlaytestFix
+
+# Explicitly excluded from Operation Worthwhile
+60CAFAA76E027A42    # Reloadz Vehicles
+62B40182B1190ACF    # Placeable Posters
+656539348A725215    # Better Patches Pack
+5AD6FDAC65418DEA    # CZ Scorpion
+5AB301290317994A    # Bacon Suppressors
+662261D103F3E8FD    # Pegasus Vehicle Weapons
+
+# Random workshop cruft that was in the shared addon store
+699900E13946C5CA    # BFS-Hostages
+621D3771875C1D3D    # CarRadio4All (PARTLY BROKEN)
+5EDC6DEEFCFDE088    # mapmakeronlyassets
+61E905754DD7E635    # MARIGOTByJP
+64EE818E08AFCF94    # MFDFramework
+6114C36A22DA08BB    # PhoenixStudiosProps
+62E354B50264C08F    # ProjectSonar-RadioStations
+5ABD0CB57F7E9EB1    # RISLaserAttachments
+691950648C6A5F2A    # SEKAPlayerPersistenceSystem
+69455A3B727D4177    # TransitVan
+612556FA56F1B1FF    # ZeliksPersistentStorage
+68894B409DE9DA72    # IntelAMPDoorLock-FRM

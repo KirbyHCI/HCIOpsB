@@ -1,0 +1,30 @@
+// Canary C - visible radio + ActionsManager (pattern C). See docs/PREFAB-RULES.md
+GenericEntity : "{5262959A9618539A}Prefabs/Props/Civilian/RadioSmall_01_black.et" {
+ ID "8F3C91D400000624"
+ components {
+  HOB_PrefabCanaryComponent "{8F3C91D400000625}" {
+   m_sLabel "radio-action"
+  }
+  ActionsManagerComponent "{8F3C91D400000626}" {
+   ActionContexts {
+    UserActionContext "{8F3C91D400000627}" {
+     ContextName "default"
+     Position PointInfo "{8F3C91D400000628}" {
+      Offset 0 0.08 0
+     }
+     Radius 2.5
+    }
+   }
+   additionalActions {
+    HOB_PrefabCanaryAction "{8F3C91D400000629}" {
+     ParentContextList {
+      "default"
+     }
+     UIInfo SCR_ActionUIInfo "{8F3C91D40000062A}" {
+      Name "Canary: test action"
+     }
+    }
+   }
+  }
+ }
+}

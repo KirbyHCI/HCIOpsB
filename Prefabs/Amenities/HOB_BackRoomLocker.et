@@ -1,0 +1,21 @@
+// Uniform locker — parent ArsenalBox_Base (proven visible). Open inventory to take/replenish uniforms.
+GenericEntity : "{54986385A6AF77B2}Prefabs/Props/Military/Arsenal/ArsenalBoxes/ArsenalBox_Base.et" {
+ ID "8F3C91D400000560"
+ components {
+  HOB_ReplenishingLockerComponent "{8F3C91D4000005B1}" {
+   m_iRefillIntervalMs 10000
+   m_iCapBlack 4
+   m_iShirtGrey 4
+   m_iShirtBlack 4
+   m_iShirtNavy 4
+   m_iPantsBlack 4
+   m_iPantsNavy 4
+   m_iPantsCcueBlack 4
+   m_iCryeTopBlack 3
+   m_iCryeTopGrey 3
+   m_iCryePantsBlack 3
+   m_iBootsBlack 3
+   m_iUsFlagPatch 2
+  }
+ }
+}

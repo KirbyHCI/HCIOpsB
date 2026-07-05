@@ -1,0 +1,17 @@
+GameEntity : "{B3F20A1E00000204}Prefabs/Items/Government/HCI_SECURITY_ID.et" {
+ ID "8F3C91D400000162"
+ components {
+  HOB_CharacterCredentialItemComponent "{8F3C91D400000161}" {
+   m_sHciId "HCI-0000"
+   m_sRoleLabel "Contractor"
+  }
+  InventoryItemComponent "{5CDD764EFD83273E}" {
+   Attributes SCR_ItemAttributeCollection "{5CDD764EFD83273D}" {
+    ItemDisplayName UIInfo "{B3F20A1E00000203}" {
+     Name "HCI Security ID"
+     Description "HiTorp International credential — Contractor or Employee."
+    }
+   }
+  }
+ }
+}
